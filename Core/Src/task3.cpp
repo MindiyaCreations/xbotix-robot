@@ -163,24 +163,9 @@ void task3() {
 
 		if ((state == 2 || state == 3) && front < 10) {
 			stop_motors();
-			gripper(0);
-			arm(30);
-			gripper(20);
-			if (collected == 4) {
-				arm(32);
-			} else {
-				arm(31);
-				gripper(0);
-				arm(0);
-			}
-			int color_readings = get_color_ball();
-			if (color_readings == 1) { //Red
-				task_3_ball_order[collected] = 1;
-				tower_led(1);
-			} else { //Green
-				task_3_ball_order[collected] = 0;
-				task_3_green_cnt += 1;
-				tower_led(0);
+			task3_get_ball(1);
+			if (collected < 5) {
+				task3_release_ball(0);
 			}
 
 			move_backward(200); //Avoid hitting the ball holder when taking a u turn

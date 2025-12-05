@@ -178,7 +178,7 @@ int main(void)
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
 
-	int page = 19, type = 0, isKp = 1, color_box, color_ball;
+	int page = 19, type = 0, isKp = 1;
 	print_page(page);
 
 	while (1) {
@@ -332,11 +332,7 @@ int main(void)
 				stop_motors();
 				break;
 			case 16: // BALL SHOOT
-				run_esc(0);
-				HAL_Delay(1000);
-				ball_feeder(0);
-				ball_feeder(1);
-				run_esc(1);
+				task4_ball_shoot();
 				break;
 			case 17: // GET BOX
 				task1_get_box(1);
@@ -351,6 +347,7 @@ int main(void)
 				print_page(page);
 				break;
 			case 19: // GET BATTERY
+				task5_check_battery(1);
 				task5_get_battery(1);
 				task5_release_battery(1);
 				print_page(page);

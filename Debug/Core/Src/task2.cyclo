@@ -4,4 +4,4 @@
 ../Core/Src/task2.cpp:54:6:void task2_calc_color_confidence()	1
 ../Core/Src/task2.cpp:61:7:float get_tower_values(int)	7
 ../Core/Src/task2.cpp:85:5:int get_color_confidence()	4
-../Core/Src/task2.cpp:95:6:void task2()	21
+../Core/Src/task2.cpp:95:6:void task2()	22

@@ -1,6 +1,7 @@
-../Core/Src/task5.cpp:17:6:void task5_get_battery(int)	7
-../Core/Src/task5.cpp:50:6:void task5_release_battery(int)	1
-../Core/Src/task5.cpp:62:6:void task5_oled_init()	1
-../Core/Src/task5.cpp:71:6:void task5_oled_state()	2
-../Core/Src/task5.cpp:83:6:void task5_grab_battery(int)	20
-../Core/Src/task5.cpp:149:6:void task5()	25
+../Core/Src/task5.cpp:17:6:void task5_check_battery(int)	4
+../Core/Src/task5.cpp:39:6:void task5_get_battery(int)	4
+../Core/Src/task5.cpp:54:6:void task5_release_battery(int)	1
+../Core/Src/task5.cpp:66:6:void task5_oled_init()	1
+../Core/Src/task5.cpp:75:6:void task5_oled_state()	2
+../Core/Src/task5.cpp:87:6:void task5_grab_battery(int)	20
+../Core/Src/task5.cpp:150:6:void task5()	25

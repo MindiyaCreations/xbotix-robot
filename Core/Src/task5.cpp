@@ -14,7 +14,7 @@ static int state = 0;
 static int sub_state = 0;
 static int collected = 0;
 
-void task5_get_battery(int debug) {
+void task5_check_battery(int debug) {
 	// Get the arm to normal position
 	arm(0);
 	gripper(0);
@@ -32,7 +32,11 @@ void task5_get_battery(int debug) {
 	arm(0);
 	gripper(0);
 	battery_holder(0);
+	HAL_Delay(1000);
+	tower_led(0);
+}
 
+void task5_get_battery(int debug) {
 	//move forward to align the battery
 	move_forward(800);
 
@@ -107,12 +111,9 @@ void task5_grab_battery(int isModeLeft) {
 
 		if ((sub_state == 1 || sub_state == 2) && (get_front_distance() < 10)) {
 			stop_motors();
-			gripper(0);
-			arm(40);
-			gripper(30);
-			collected = get_opto_isolator();
-			buzzer(collected);
+			task5_check_battery(0);
 			if (collected == 0 && state == 0) {
+				// Get the arm to the reset position
 				gripper(0);
 				arm(0);
 			} else {
@@ -120,7 +121,7 @@ void task5_grab_battery(int isModeLeft) {
 					collected = 1;
 					buzzer(3);
 				}
-				arm(41);
+				task5_get_battery(0);
 			}
 			move_backward(200);
 			turn_left_180(0);
@@ -203,9 +204,7 @@ void task5() {
 
 		if ((state == 3) && (get_front_distance() < 10)) {
 			stop_motors();
-			arm(42);
-			gripper(0);
-			arm(0);
+			task5_release_battery(0);
 			move_backward(200);
 			turn_left_180(0);
 			state = 4;

@@ -9,6 +9,7 @@
 #include <algorithm>
 #include "io.h"
 #include "ssd1306.h"
+#include "task3.h"
 #include "ssd1306_fonts.h"
 #include <cstdio>
 
@@ -220,13 +221,11 @@ void task4() {
 //			task4_turn_robot();
 			task4_ball_shoot();
 			if (collected == 0) {
-				arm(31);
-				gripper(0);
-				arm(0);
+				task3_release_ball(0);
 			}
 			task4_return_robot();
 			collected += 1;
-			if (collected == 2) {
+			if (collected == 5) {
 				task4_align_robot_front();
 				turn_left_180(0);
 				state = 3;
