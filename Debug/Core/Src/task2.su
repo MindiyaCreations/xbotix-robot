@@ -1,0 +1,7 @@
+../Core/Src/task2.cpp:28:6:void task2_oled_init()	40	static
+../Core/Src/task2.cpp:37:6:void task2_oled_state()	40	static
+../Core/Src/task2.cpp:49:6:void task2_get_ambient_color()	8	static
+../Core/Src/task2.cpp:54:6:void task2_calc_color_confidence()	8	static
+../Core/Src/task2.cpp:61:7:float get_tower_values(int)	16	static
+../Core/Src/task2.cpp:85:5:int get_color_confidence()	4	static
+../Core/Src/task2.cpp:95:6:void task2()	16	static

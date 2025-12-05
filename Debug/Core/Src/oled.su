@@ -1,0 +1,7 @@
+../Core/Src/oled.cpp:9:6:void print_sensor()	72	static
+../Core/Src/oled.cpp:46:6:void print_page(int)	48	static
+../Core/Src/oled.cpp:138:6:void motor_test_page(int)	56	static
+../Core/Src/oled.cpp:184:6:void print_tuning(float, float, int, int, int)	72	static
+../Core/Src/oled.cpp:210:6:void print_tuning_wall(float, float, int, int, int, int)	72	static
+../Core/Src/oled.cpp:236:6:void print_tower_data(float, float, int, int, int, int)	64	static
+../Core/Src/oled.cpp:254:6:void print_color_data(int, int)	48	static

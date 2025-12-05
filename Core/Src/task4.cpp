@@ -1,0 +1,257 @@
+#include "main.h"
+#include "task4.h"
+#include "motor.h"
+#include "motor_speeds.h"
+#include "sensor.h"
+#include "fastled.h"
+#include "servo.h"
+#include "task_helper.h"
+#include <algorithm>
+#include "io.h"
+#include "ssd1306.h"
+#include "ssd1306_fonts.h"
+#include <cstdio>
+
+using namespace std;
+
+extern int task_2_arr[3];
+extern int task_3_green_cnt;
+extern int task_3_ball_order[5];
+
+static int state = 0;
+static int collected = 0;
+static int X = 0;
+static int Y = 0;
+static int basket = 0;
+const int sweep_range = 100;
+static int sweep_pos = 0;
+
+void task4_oled_init() {
+	ssd1306_Fill(Black);
+	char msg_buffer[20];
+	ssd1306_SetCursor(2, 0);
+	snprintf(msg_buffer, 20, "Task 4");
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+	ssd1306_UpdateScreen();
+}
+
+void task4_oled_state() {
+	static int print_state = -1;
+	if (state == print_state)
+		return;
+	print_state = state;
+	char msg_buffer[20];
+	ssd1306_SetCursor(2, 10);
+	snprintf(msg_buffer, 20, "%d", state);
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+	ssd1306_UpdateScreen();
+}
+
+void task4_math() {
+	int task_2_reg = (task_2_arr[0] << 2) + (task_2_arr[1] << 1)
+			+ (task_2_arr[0]);
+	int cnt = ((task_3_green_cnt << 2) * task_2_arr[0])
+			+ ((task_3_green_cnt << 1) * task_2_arr[0])
+			+ ((task_3_green_cnt) * task_2_arr[0]);
+	cnt = __builtin_popcount(task_2_reg) + __builtin_popcount(task_3_green_cnt)
+			+ (cnt * 2);
+	X = cnt / 4;
+	Y = cnt % 4;
+}
+
+void task4_align_robot_front() {
+	stop_motors();
+	int L = get_ir_left();
+	int R = get_ir_right();
+	while (L == 1 || R == 1) {
+		L = get_ir_left();
+		R = get_ir_right();
+		if (L == 1)
+			runL(MOTOR_L_NORMAL);
+		else
+			runL(0);
+		if (R == 1)
+			runR(MOTOR_R_NORMAL);
+		else
+			runR(0);
+	}
+	stop_motors();
+	buzzer(2);
+}
+
+void task4_align_robot() {
+	task4_align_robot_front();
+	stop_motors();
+	move_backward(800); // Get to the center
+	stop_motors();
+	if (task_3_ball_order[collected] == 0) //Green
+		basket = X;
+	else
+		//Red
+		basket = Y;
+	if (basket % 2 == 0) //A,C
+		turn_right_90(0);
+	else
+		//B,D
+		turn_left_90(0);
+	stop_motors();
+	task4_align_robot_front();
+	stop_motors();
+	move_backward(800); // Get to the center
+	stop_motors();
+	if (basket == 1 && basket == 2) //B,C
+		turn_left_45(0);
+	else
+		//A,D
+		turn_right_45(0);
+}
+
+void task4_turn_robot() {
+	int initialLeftPos = encoder(true);
+	int initialRightPos = encoder(false);
+
+	while (abs(encoder(true) - initialLeftPos) < sweep_range
+			&& abs(encoder(false) - initialRightPos) < sweep_range) {
+		run(MOTOR_L_NORMAL, -MOTOR_L_NORMAL);
+	}
+	stop_motors();
+
+	initialLeftPos = encoder(true);
+	initialRightPos = encoder(false);
+	float min_dis = 500;
+	int sensor_dis = get_back_distance();
+	const int alpha = 0.3;
+	sweep_pos = 0;
+
+	while (abs(encoder(true) - initialLeftPos) < (sweep_range * 2)
+			&& abs(encoder(false) - initialRightPos) < (sweep_range * 2)) {
+		run(-MOTOR_L_NORMAL, MOTOR_L_NORMAL);
+		sensor_dis = (alpha * get_back_distance()) + ((1 - alpha) * sensor_dis);
+		if (sensor_dis < min_dis) {
+			min_dis = sensor_dis;
+			sweep_pos = (abs(encoder(true) - initialLeftPos)
+					+ abs(encoder(false) - initialRightPos)) / 2;
+		}
+	}
+	stop_motors();
+
+	initialLeftPos = encoder(true);
+	initialRightPos = encoder(false);
+
+	while (abs(encoder(true) - initialLeftPos) < ((sweep_range * 2) - sweep_pos)
+			&& abs(encoder(false) - initialRightPos)
+					< ((sweep_range * 2) - sweep_pos)) {
+		run(MOTOR_L_MIN, -MOTOR_R_MIN);
+	}
+	stop_motors();
+}
+
+void task4_ball_shoot() {
+	stop_motors();
+	run_esc(0);
+	HAL_Delay(1000);
+	ball_feeder(0);
+	ball_feeder(1);
+	HAL_Delay(2000);
+	run_esc(1);
+}
+
+void task4_return_robot() {
+	sweep_pos -= sweep_range;
+	int initialLeftPos = encoder(true);
+	int initialRightPos = encoder(false);
+
+	while (abs(encoder(true) - initialLeftPos) < abs(sweep_pos)
+			&& abs(encoder(false) - initialRightPos) < abs(sweep_pos)) {
+		if (sweep_pos < 0)
+			run(-MOTOR_L_MIN, MOTOR_R_MIN);
+		else
+			run(MOTOR_L_MIN, -MOTOR_R_MIN);
+	}
+	stop_motors();
+
+	if (basket == 1 && basket == 2) //B,C
+		turn_right_45(0);
+	else
+		//A,D
+		turn_left_45(0);
+
+	if (basket % 2 == 0) //A,C
+		turn_left_90(0);
+	else
+		//B,D
+		turn_right_90(0);
+
+	stop_motors();
+	move_backward(800); // Get to the center
+	stop_motors();
+	HAL_Delay(1000);
+}
+
+void task4() {
+	task4_oled_init();
+	buzzer(4);
+	task4_math();
+	while (true) {
+		int sensor_reading = get_line_sensors();
+		int junction = get_junction_type(sensor_reading);
+		int L = get_ir_left();
+		int R = get_ir_right();
+
+		if (state == 0 && junction == 4) {
+			turn_right_90(1);
+			state = 1;
+			continue;
+		}
+
+		while(state == 1 && junction == 2 && L == 0 && R == 0){
+			run(MOTOR_L_NORMAL,MOTOR_R_NORMAL);
+			int L = get_ir_left();
+			int R = get_ir_right();
+			if(L == 1 && R == 1){
+				state = 2;
+				break;
+			}
+			buzzer(1);
+		}
+
+		if (state == 2 && junction == 2 && L == 1 && R == 1) {
+			task4_align_robot();
+//			task4_turn_robot();
+			task4_ball_shoot();
+			if (collected == 0) {
+				arm(31);
+				gripper(0);
+				arm(0);
+			}
+			task4_return_robot();
+			collected += 1;
+			if (collected == 2) {
+				task4_align_robot_front();
+				turn_left_180(0);
+				state = 3;
+			}
+			continue;
+		}
+
+		while(state == 3 && junction == 2){
+			sensor_reading = get_line_sensors();
+			junction = get_junction_type(sensor_reading);
+			run(MOTOR_L_NORMAL,MOTOR_R_NORMAL);
+		}
+
+		if (state == 3 && junction != 2) {
+			state = 4;
+			continue;
+		}
+
+		if (state == 4 && junction == 2) {
+			turn_right_90(1);
+			break;
+		}
+
+		line_follow_move(sensor_reading,0);
+		task4_oled_state();
+	}
+	stop_motors();
+}

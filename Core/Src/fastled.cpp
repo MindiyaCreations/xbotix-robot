@@ -1,0 +1,101 @@
+#include "main.h"
+#include "fastled.h"
+#include "io.h"
+
+uint16_t pwm_data_buffer[DMA_BUF_SIZE];
+uint8_t led_color_data[NUM_LEDS][3]; // Holds G, R, B values for each LED
+
+int okay_to_update = 1;
+
+extern TIM_HandleTypeDef htim15;
+
+void led_update(void) {
+	while (!okay_to_update) {
+	}
+	uint32_t current_bit = RESET_CYCLES/2;
+
+	for (int i = 0; i < DMA_BUF_SIZE; i++)
+		pwm_data_buffer[i] = 0;
+
+	for (int i = 0; i < NUM_LEDS; i++) {
+		// WS2812 expects G, then R, then B (24 bits)
+		int r = led_color_data[i][1] & 0xFF;
+		int g = led_color_data[i][0] & 0xFF;
+		int b = led_color_data[i][2] & 0xFF;
+		uint32_t color = (g << 16) | // Green
+				(r << 8) | // Red
+				(b);        // Blue
+
+		for (int j = 23; j >= 0; j--) {
+			// Check if the current color bit is 1 or 0
+			if ((color >> j) & 0x01) {
+				pwm_data_buffer[current_bit++] = WS2812_BIT_1;
+			} else {
+				pwm_data_buffer[current_bit++] = WS2812_BIT_0;
+			}
+		}
+	}
+
+	HAL_TIM_PWM_Start_DMA(&htim15,
+	TIM_CHANNEL_1, (uint32_t*) pwm_data_buffer,
+	DMA_BUF_SIZE);
+	okay_to_update = 0;
+}
+
+void HAL_TIM_PWM_PulseFinishedCallback(TIM_HandleTypeDef *htim) {
+	HAL_TIM_PWM_Stop_DMA(&htim15, TIM_CHANNEL_1);
+	okay_to_update = 1;
+}
+
+void tower_led(int type) {
+	led_color_data[1][0] = 0; //G
+	led_color_data[1][1] = 0; //R
+	led_color_data[1][2] = 0; //B
+	switch (type) {
+	case 1: //RED
+		led_color_data[1][0] = 0; //G
+		led_color_data[1][1] = 255; //R
+		led_color_data[1][2] = 0; //B
+		break;
+	case 2: //GREEN
+		led_color_data[1][0] = 255; //G
+		led_color_data[1][1] = 0; //R
+		led_color_data[1][2] = 0; //B
+		break;
+	case 3: //BLUE
+		led_color_data[1][0] = 0; //G
+		led_color_data[1][1] = 0; //R
+		led_color_data[1][2] = 255; //B
+		break;
+	}
+	led_update();
+}
+
+void color_sensor(int type) {
+	led_color_data[0][0] = 0; //G
+	led_color_data[0][1] = 0; //R
+	led_color_data[0][2] = 0; //B
+	switch (type) {
+	case 1: //BOX RED
+		led_color_data[0][0] = 0; //G
+		led_color_data[0][1] = 128; //R
+		led_color_data[0][2] = 0; //B
+		break;
+	case 2: //BOX BLUE
+		led_color_data[0][0] = 0; //G
+		led_color_data[0][1] = 0; //R
+		led_color_data[0][2] = 255; //B
+		break;
+	case 3: //BALL RED
+		led_color_data[0][0] = 0; //G
+		led_color_data[0][1] = 128; //R
+		led_color_data[0][2] = 0; //B
+		break;
+	case 4: //BALL GREEN
+		led_color_data[0][0] = 255; //G
+		led_color_data[0][1] = 0; //R
+		led_color_data[0][2] = 0; //B
+		break;
+	}
+	led_update();
+}

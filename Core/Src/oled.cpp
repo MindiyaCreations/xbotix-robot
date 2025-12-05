@@ -1,0 +1,270 @@
+#include "main.h"
+#include "oled.h"
+#include "sensor.h"
+#include "motor.h"
+#include "ssd1306.h"
+#include "ssd1306_fonts.h"
+#include <cstdio>
+
+void print_sensor() {
+	ssd1306_Fill(Black);
+	ssd1306_SetCursor(2, 0);
+	char msg_buffer[20];
+	snprintf(msg_buffer, 20, "L - %d R - %d", get_left_distance(),
+			get_right_distance());
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 10);
+	snprintf(msg_buffer, 20, "F - %d B - %d", get_front_distance(),
+			get_back_distance());
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 20);
+	snprintf(msg_buffer, 20, "L - %d P - %d R - %d", get_ir_left(),
+			get_line_sensors(), get_ir_right());
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 30);
+	snprintf(msg_buffer, 20, "A %d B %d C %d", analogRead(ADC_CHANNEL_3), //Tower Right
+	analogRead(ADC_CHANNEL_7), //Tower Left
+	analogRead(ADC_CHANNEL_11) //LDR
+			);
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 40);
+	snprintf(msg_buffer, 20, "O %d 1 %d 2 %d 3 %d 4 %d", get_opto_isolator(),
+			HAL_GPIO_ReadPin(GPIOE, GPIO_PIN_0),
+			HAL_GPIO_ReadPin(GPIOE, GPIO_PIN_1),
+			HAL_GPIO_ReadPin(GPIOE, GPIO_PIN_2),
+			HAL_GPIO_ReadPin(GPIOE, GPIO_PIN_3));
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_UpdateScreen();
+	HAL_Delay(100);
+}
+
+void print_page(int page) {
+	ssd1306_Fill(Black);
+	char msg_buffer[20];
+	ssd1306_SetCursor(2, 0);
+	switch (page) {
+	case 0:
+		snprintf(msg_buffer, 20, "Start");
+		break;
+	case 1:
+		snprintf(msg_buffer, 20, "Task 1");
+		break;
+	case 2:
+		snprintf(msg_buffer, 20, "Task 2");
+		break;
+	case 3:
+		snprintf(msg_buffer, 20, "Task 3");
+		break;
+	case 4:
+		snprintf(msg_buffer, 20, "Task 4");
+		break;
+	case 5:
+		snprintf(msg_buffer, 20, "Task 5");
+		break;
+	case 6:
+		snprintf(msg_buffer, 20, "Sensor");
+		break;
+	case 7:
+		snprintf(msg_buffer, 20, "Turns");
+		break;
+	case 8:
+		snprintf(msg_buffer, 20, "ESC");
+		break;
+	case 9:
+		snprintf(msg_buffer, 20, "Gripper");
+		break;
+	case 10:
+		snprintf(msg_buffer, 20, "Arm");
+		break;
+	case 11:
+		snprintf(msg_buffer, 20, "Box");
+		break;
+	case 12:
+		snprintf(msg_buffer, 20, "Ball Feeder");
+		break;
+	case 13:
+		snprintf(msg_buffer, 20, "Motor 500");
+		break;
+	case 14:
+		snprintf(msg_buffer, 20, "Motor 800");
+		break;
+	case 15:
+		snprintf(msg_buffer, 20, "Motor 1000");
+		break;
+	case 16:
+		snprintf(msg_buffer, 20, "Ball Shoot");
+		break;
+	case 17:
+		snprintf(msg_buffer, 20, "Get Box");
+		break;
+	case 18:
+		snprintf(msg_buffer, 20, "Get Ball");
+		break;
+	case 19:
+		snprintf(msg_buffer, 20, "Get Battery");
+		break;
+	case 20:
+		snprintf(msg_buffer, 20, "Line following");
+		break;
+	case 21:
+		snprintf(msg_buffer, 20, "Wall following");
+		break;
+	case 22:
+		snprintf(msg_buffer, 20, "Battery Lock");
+		break;
+	case 23:
+		snprintf(msg_buffer, 20, "Tower Color");
+		break;
+	}
+
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 10);
+	snprintf(msg_buffer, 20, "Press Red - Conti");
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 20);
+	snprintf(msg_buffer, 20, "Press Blue - Next");
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_UpdateScreen();
+}
+
+void motor_test_page(int type) {
+	ssd1306_Fill(Black);
+	char msg_buffer[20];
+	ssd1306_SetCursor(2, 0);
+	switch (type) {
+	case 0:
+		snprintf(msg_buffer, 20, "L 45");
+		break;
+	case 1:
+		snprintf(msg_buffer, 20, "R 45");
+		break;
+	case 2:
+		snprintf(msg_buffer, 20, "L 90");
+		break;
+	case 3:
+		snprintf(msg_buffer, 20, "R 90");
+		break;
+	case 4:
+		snprintf(msg_buffer, 20, "L 180");
+		break;
+	case 5:
+		snprintf(msg_buffer, 20, "R 180");
+		break;
+	}
+
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 10);
+	snprintf(msg_buffer, 20, "Press Red - Conti");
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 20);
+	snprintf(msg_buffer, 20, "Press Blue - Skip");
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 30);
+	snprintf(msg_buffer, 20, "Press Black - Exit");
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 40);
+	snprintf(msg_buffer, 20, "L - %d R - %d", encoder(1), encoder(0));
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_UpdateScreen();
+}
+
+void print_tuning(float Kp, float Kd, int isKp, int sensor_reading,int error) {
+	ssd1306_Fill(Black);
+	char msg_buffer[20];
+	ssd1306_SetCursor(2, 0);
+	snprintf(msg_buffer, 20, "PID Tuning");
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 10);
+	snprintf(msg_buffer, 20, (isKp ? "Kp %d.%d" : "o Kp %d.%d"), int(Kp),int(int(Kp*10)%10));
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 20);
+	snprintf(msg_buffer, 20, ((isKp == 0) ? "Kd %d.%d" : "o Kd %d.%d"), int(Kd),int(int(Kd*10)%10));
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 30);
+	snprintf(msg_buffer, 20, "Sensor Read = %d", sensor_reading);
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 40);
+	snprintf(msg_buffer, 20, "Error = %d", error);
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_UpdateScreen();
+}
+
+void print_tuning_wall(float Kp, float Kd, int isKp, int left, int right ,int error) {
+	ssd1306_Fill(Black);
+	char msg_buffer[20];
+	ssd1306_SetCursor(2, 0);
+	snprintf(msg_buffer, 20, "PID Tuning");
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 10);
+	snprintf(msg_buffer, 20, (isKp ? "Kp %d.%d" : "o Kp %d.%d"), int(Kp),int(int(Kp*10)%10));
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 20);
+	snprintf(msg_buffer, 20, ((isKp == 0) ? "Kd %d.%d" : "o Kd %d.%d"), int(Kd),int(int(Kd*10)%10));
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 30);
+	snprintf(msg_buffer, 20, "L = %d | R = %d", left,right);
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 40);
+	snprintf(msg_buffer, 20, "Error = %d", error);
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_UpdateScreen();
+}
+
+void print_tower_data(float red_confidence, float green_confidence, int ambient_red, int ambient_green, int red_reading, int green_reading) {
+	ssd1306_Fill(Black);
+	char msg_buffer[20];
+	ssd1306_SetCursor(2, 0);
+	snprintf(msg_buffer, 20, "Tower Color");
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 10);
+	snprintf(msg_buffer, 20, "R:%d %d %d", int(red_confidence*100), ambient_red,red_reading);
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 20);
+	snprintf(msg_buffer, 20, "G:%d %d %d", int(green_confidence*100), ambient_green,green_reading);
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_UpdateScreen();
+}
+
+void print_color_data(int a,int b) {
+	ssd1306_Fill(Black);
+	char msg_buffer[20];
+	ssd1306_SetCursor(2, 0);
+	snprintf(msg_buffer, 20, "Color Detector");
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 10);
+	snprintf(msg_buffer, 20, "R:%d", a);
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 20);
+	snprintf(msg_buffer, 20, "G/B:%d", b);
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_UpdateScreen();
+}

@@ -1,0 +1,7 @@
+../Core/Src/task1.cpp:19:6:void task1_oled_init()	1
+../Core/Src/task1.cpp:28:6:void task1_oled_state()	2
+../Core/Src/task1.cpp:39:6:void task1_get_box(int)	10
+../Core/Src/task1.cpp:68:6:void task1_get_box_color(int)	8
+../Core/Src/task1.cpp:94:6:void task1_unload_box_lock(int)	1
+../Core/Src/task1.cpp:102:6:void task1_unload_box(int)	1
+../Core/Src/task1.cpp:118:6:void task1()	7
