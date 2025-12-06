@@ -180,7 +180,7 @@ int main(void) {
 	/* Infinite loop */
 	/* USER CODE BEGIN WHILE */
 
-	int page = 6, type = 0, isKp = 1;
+	int page = 17, type = 0, isKp = 1;
 	print_page(page);
 
 	while (1) {
@@ -337,21 +337,7 @@ int main(void) {
 				task4_ball_shoot();
 				break;
 			case 17: // GET BOX
-				static int front_dis = get_front_distance();
-				static float alpha = 1;
-				while (true) {
-//					front_dis = int((get_front_distance() * alpha) + (front_dis * (1- alpha)));
-					front_dis = get_front_distance();
-					static int error = min(max(abs(front_dis - 50) * 20, 200),
-							800);
-//					print_align(front_dis,error);
-					if (front_dis > 54)
-						run(error, error);
-					else if (front_dis < 46)
-						run(-error, -error);
-					else
-						stop_motors();
-				}
+				front_align_object(25, 1, 0);
 				stop_motors();
 				task1_get_box(1);
 				task1_get_box_color(1);
@@ -360,11 +346,13 @@ int main(void) {
 				print_page(page);
 				break;
 			case 18: // GET BALL
+				front_align_object(25, 1, 0);
 				task3_get_ball(1);
 				task3_release_ball(1);
 				print_page(page);
 				break;
 			case 19: // GET BATTERY
+				front_align_object(25, 1, 0);
 				task5_check_battery(1);
 				task5_get_battery(1);
 				task5_release_battery(1);
@@ -396,7 +384,7 @@ int main(void) {
 			case 21: // WALL FOLLOWING
 				isKp = 1;
 				print_tuning_wall(get_Kp_wall(), get_Kd_wall(), isKp, -1, -1,
-						get_error_wall(),0,0);
+						get_error_wall(), 0, 0);
 				while (get_button(2) == 0 || get_button(3) == 0) {
 					int left = get_left_distance();
 					int right = get_right_distance();
@@ -413,8 +401,8 @@ int main(void) {
 					}
 
 					print_tuning_wall(get_Kp_wall(), get_Kd_wall(), isKp, left,
-							right, get_error_wall(),
-							get_l_wall_following(),get_r_wall_following());
+							right, get_error_wall(), get_l_wall_following(),
+							get_r_wall_following());
 				}
 				print_page(page);
 				break;

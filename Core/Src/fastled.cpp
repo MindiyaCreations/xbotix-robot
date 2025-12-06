@@ -1,6 +1,7 @@
 #include "main.h"
 #include "fastled.h"
 #include "io.h"
+#include <algorithm>
 
 uint16_t pwm_data_buffer[DMA_BUF_SIZE];
 uint8_t led_color_data[NUM_LEDS][3]; // Holds G, R, B values for each LED
@@ -96,6 +97,20 @@ void color_sensor(int type) {
 		led_color_data[0][1] = 0; //R
 		led_color_data[0][2] = 0; //B
 		break;
+	}
+	led_update();
+}
+
+void front_align_fastled_test(int val,int tol){
+	led_color_data[1][0] = 0; //G
+	led_color_data[1][1] = 0; //R
+	led_color_data[1][2] = 0; //B
+	if(val < -tol){
+		led_color_data[1][1] = std::min(-val*20,255);
+	}else if(val > tol){
+		led_color_data[1][2] = std::min(val*20,255);
+	}else{
+		led_color_data[1][0] = 255;
 	}
 	led_update();
 }

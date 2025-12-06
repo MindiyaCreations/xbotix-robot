@@ -21,8 +21,7 @@ void tof_init() {
 	uint8_t PhaseCal;
 
 	// --- STEP 1: SILENCE THE RIGHT SENSOR (PD4) ---
-	// We assume 'sensor_r' is the one connected to PD4.
-	// If 'sensor_l' is on PD4, swap the logic below!
+	// Turns off the sensor on PD4 so we can talk to the other one safely
 	HAL_GPIO_WritePin(GPIOD, GPIO_PIN_4, GPIO_PIN_RESET);
 	HAL_Delay(10);
 
@@ -35,16 +34,25 @@ void tof_init() {
 	VL53L0X_StaticInit(&sensor_l);
 
 	// B. Change Address immediately
-	// Note: Check return status! If this fails, nothing else works.
 	Status = VL53L0X_SetDeviceAddress(&sensor_l, 0x30 * 2);
 	if (Status == VL53L0X_ERROR_NONE) {
-		sensor_l.I2cDevAddr = 0x60; // Update struct manually
+		sensor_l.I2cDevAddr = 0x60; // Update struct manually to new address
 	}
 
-	// C. Calibrate Left Sensor NOW (While the other is still off)
+	// C. Calibrate Left Sensor
 	VL53L0X_PerformRefSpadManagement(&sensor_l, &refSpadCount,
 			&isApertureSpads);
-	VL53L0X_PerformRefCalibration(&sensor_l, &VhvSettings, &PhaseCal); // <--- WAS MISSING
+	VL53L0X_PerformRefCalibration(&sensor_l, &VhvSettings, &PhaseCal);
+
+	// --- TUNING LEFT SENSOR ---
+	// 1. Sigma Limit (18mm) - Allows slightly more noise for longer range
+	VL53L0X_SetLimitCheckValue(&sensor_l, VL53L0X_CHECKENABLE_SIGMA_FINAL_RANGE,
+			18 * 65536);
+	// 2. Signal Rate (0.25 MCPS) - Increases sensitivity to dark/far objects
+	VL53L0X_SetLimitCheckValue(&sensor_l,
+			VL53L0X_CHECKENABLE_SIGNAL_RATE_FINAL_RANGE, 16384); // 0.25 * 65536
+	// 3. Timing Budget (33ms) - Standard speed
+	VL53L0X_SetMeasurementTimingBudgetMicroSeconds(&sensor_l, 33000);
 
 	// D. Start Left Sensor
 	VL53L0X_SetDeviceMode(&sensor_l, VL53L0X_DEVICEMODE_CONTINUOUS_RANGING);
@@ -56,7 +64,7 @@ void tof_init() {
 
 	// --- STEP 4: CONFIGURE RIGHT SENSOR ---
 	sensor_r.I2cHandle = &hi2c1;
-	sensor_r.I2cDevAddr = 0x52; // Default address
+	sensor_r.I2cDevAddr = 0x52; // Default address (It just woke up)
 
 	// A. Basic Init
 	VL53L0X_DataInit(&sensor_r);
@@ -65,12 +73,21 @@ void tof_init() {
 	// B. Calibrate Right Sensor
 	VL53L0X_PerformRefSpadManagement(&sensor_r, &refSpadCount,
 			&isApertureSpads);
-	VL53L0X_PerformRefCalibration(&sensor_r, &VhvSettings, &PhaseCal); // <--- WAS MISSING
+	VL53L0X_PerformRefCalibration(&sensor_r, &VhvSettings, &PhaseCal);
+
+	// --- TUNING RIGHT SENSOR ---
+	// 1. Sigma Limit
+	VL53L0X_SetLimitCheckValue(&sensor_r, VL53L0X_CHECKENABLE_SIGMA_FINAL_RANGE,
+			18 * 65536);
+	// 2. Signal Rate
+	VL53L0X_SetLimitCheckValue(&sensor_r,
+			VL53L0X_CHECKENABLE_SIGNAL_RATE_FINAL_RANGE, 16384);
+	// 3. Timing Budget
+	VL53L0X_SetMeasurementTimingBudgetMicroSeconds(&sensor_r, 33000);
 
 	// C. Start Right Sensor
 	VL53L0X_SetDeviceMode(&sensor_r, VL53L0X_DEVICEMODE_CONTINUOUS_RANGING);
 	VL53L0X_StartMeasurement(&sensor_r);
-
 }
 
 int analogRead(int ADC_Channels) {
@@ -88,9 +105,9 @@ int reading_to_mV(int reading) {
 }
 
 int get_left_distance() {
-	VL53L0X_RangingMeasurementData_t data;
-	VL53L0X_GetRangingMeasurementData(&sensor_l, &data);
-	return data.RangeMilliMeter;
+	VL53L0X_RangingMeasurementData_t datal;
+	VL53L0X_GetRangingMeasurementData(&sensor_l, &datal);
+	return datal.RangeMilliMeter;
 //	return reading_to_mV(analogRead(ADC_CHANNEL_4));
 //	return int(
 //			(129600.0 / (float(reading_to_mV(analogRead(ADC_CHANNEL_4))) - 34.0))
@@ -98,9 +115,9 @@ int get_left_distance() {
 }
 
 int get_right_distance() {
-	VL53L0X_RangingMeasurementData_t data;
-	VL53L0X_GetRangingMeasurementData(&sensor_r, &data);
-	return data.RangeMilliMeter;
+	VL53L0X_RangingMeasurementData_t datar;
+	VL53L0X_GetRangingMeasurementData(&sensor_r, &datar);
+	return datar.RangeMilliMeter;
 //	return reading_to_mV(analogRead(ADC_CHANNEL_14));
 //	return int(
 //			(129600.0
@@ -109,7 +126,7 @@ int get_right_distance() {
 }
 
 int get_front_distance() {
-	return analogRead(ADC_CHANNEL_18);
+//	return analogRead(ADC_CHANNEL_18);
 	return int(
 			(49560.0 / (float(reading_to_mV(analogRead(ADC_CHANNEL_18))) - 58.0)));
 }

@@ -1,8 +1,8 @@
 ../Core/Src/oled.cpp:9:6:void print_sensor()	1
-../Core/Src/oled.cpp:46:6:void print_align(int, int)	1
-../Core/Src/oled.cpp:59:6:void print_page(int)	25
-../Core/Src/oled.cpp:151:6:void motor_test_page(int)	7
-../Core/Src/oled.cpp:197:6:void print_tuning(float, float, int, int, int)	3
-../Core/Src/oled.cpp:223:6:void print_tuning_wall(float, float, int, int, int, int, int, int)	3
-../Core/Src/oled.cpp:253:6:void print_tower_data(float, float, int, int, int, int)	1
-../Core/Src/oled.cpp:271:6:void print_color_data(int, int)	1
+../Core/Src/oled.cpp:46:6:void print_align(int, int, int)	1
+../Core/Src/oled.cpp:63:6:void print_page(int)	25
+../Core/Src/oled.cpp:155:6:void motor_test_page(int)	7
+../Core/Src/oled.cpp:201:6:void print_tuning(float, float, int, int, int)	3
+../Core/Src/oled.cpp:227:6:void print_tuning_wall(float, float, int, int, int, int, int, int)	3
+../Core/Src/oled.cpp:257:6:void print_tower_data(float, float, int, int, int, int)	1
+../Core/Src/oled.cpp:275:6:void print_color_data(int, int)	1

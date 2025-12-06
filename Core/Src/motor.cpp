@@ -45,7 +45,7 @@ void runR(int targetRightSpeed) {
 	} else if (targetRightSpeed < 0) {
 		// --- Reverse Motion ---
 		TIM1->CCR2 = 0;
-		TIM1->CCR1 = targetRightSpeed;
+		TIM1->CCR1 = -targetRightSpeed;
 	} else {
 		// --- Stop Motion ---
 		TIM1->CCR2 = 0;
@@ -61,7 +61,7 @@ void runL(int targetLeftSpeed) {
 	} else if (targetLeftSpeed < 0) {
 		// --- Reverse Motion ---
 		TIM1->CCR4 = 0;
-		TIM1->CCR3 = targetLeftSpeed;
+		TIM1->CCR3 = -targetLeftSpeed;
 	} else {
 		// --- Stop Motion ---
 		TIM1->CCR4 = 0;
@@ -75,60 +75,43 @@ int map_speeds(int s, int a, int b, int min, int max) {
 	return (int) mapped_double;
 }
 
+void move_forward_slow(int encoder_cnts) {
+	int initialLeftPos = encoder(true);
+	int initialRightPos = encoder(false);
+
+	int totalCountLeft = encoder_cnts;
+	int totalCountRight = encoder_cnts;
+
+	while (abs(encoder(true) - initialLeftPos) < totalCountLeft
+			&& abs(encoder(false) - initialRightPos) < totalCountRight) {
+		run(MOTOR_L_MIN, MOTOR_R_MIN);
+	}
+	stop_motors();
+}
+
+void move_backward_slow(int encoder_cnts) {
+	int initialLeftPos = encoder(true);
+	int initialRightPos = encoder(false);
+
+	int totalCountLeft = encoder_cnts;
+	int totalCountRight = encoder_cnts;
+
+	while (abs(encoder(true) - initialLeftPos) < totalCountLeft
+			&& abs(encoder(false) - initialRightPos) < totalCountRight) {
+		run(-MOTOR_L_MIN, -MOTOR_R_MIN);
+	}
+	stop_motors();
+}
+
 void move_forward(int encoder_cnts) {
 	int initialLeftPos = encoder(true);
 	int initialRightPos = encoder(false);
 
 	int totalCountLeft = encoder_cnts;
 	int totalCountRight = encoder_cnts;
-	int rampCountsLeft = totalCountLeft / 3;
-	int rampCountsRight = totalCountRight / 3;
 
 	while (abs(encoder(true) - initialLeftPos) < totalCountLeft
 			&& abs(encoder(false) - initialRightPos) < totalCountRight) {
-
-//		int countL = abs(encoder(true) - initialLeftPos);
-//		int countR = abs(encoder(false) - initialRightPos);
-//
-//		int targetSpeedL = 0;
-//		int targetSpeedR = 0;
-//
-//		// --- Left motor turning forwards (+) ---
-//		if (countL < rampCountsLeft) {
-//			// Accelerate
-//			targetSpeedL = map_speeds(countL, 0, rampCountsLeft,
-//			MOTOR_L_MIN, MOTOR_L_MAX);
-//
-//		} else if (countL > (totalCountLeft - rampCountsLeft)) {
-//			// Decelerate
-//			targetSpeedL = map_speeds(totalCountLeft - countL, 0,
-//					rampCountsLeft,
-//					MOTOR_L_MIN, MOTOR_L_MAX);
-//
-//		} else {
-//			// Constant speed phase
-//			targetSpeedL = MOTOR_L_MAX;
-//		}
-//
-//		// --- Right motor turning forward (+) ---
-//		if (countR < rampCountsRight) {
-//			// Accelerate
-//			targetSpeedR = map_speeds(countR, 0, rampCountsRight,
-//			MOTOR_R_MIN, MOTOR_R_MAX);
-//
-//		} else if (countR > (totalCountRight - rampCountsRight)) {
-//			// Decelerate: Speed ramps from CONST_SPEED_R back to 0
-//			targetSpeedR = map_speeds(totalCountRight - countR, 0,
-//					rampCountsRight,
-//					MOTOR_R_MIN, MOTOR_R_MAX);
-//
-//		} else {
-//			// Constant speed phase
-//			targetSpeedR = MOTOR_R_MAX;
-//		}
-//
-//		run(targetSpeedL, targetSpeedR);
-
 		run(MOTOR_L_NORMAL, MOTOR_R_NORMAL);
 	}
 	stop_motors();
@@ -140,53 +123,9 @@ void move_backward(int encoder_cnts) {
 
 	int totalCountLeft = encoder_cnts;
 	int totalCountRight = encoder_cnts;
-	int rampCountsLeft = totalCountLeft / 3;
-	int rampCountsRight = totalCountRight / 3;
 
 	while (abs(encoder(true) - initialLeftPos) < totalCountLeft
 			&& abs(encoder(false) - initialRightPos) < totalCountRight) {
-
-//		int countL = abs(encoder(true) - initialLeftPos);
-//		int countR = abs(encoder(false) - initialRightPos);
-//
-//		int targetSpeedL = 0;
-//		int targetSpeedR = 0;
-//
-//		// --- Left motor turning backwards (-) ---
-//		if (countL < rampCountsLeft) {
-//			// Accelerate
-//			targetSpeedL = -map_speeds(countL, 0, rampCountsLeft,
-//			MOTOR_L_MIN, MOTOR_L_MAX);
-//
-//		} else if (countL > (totalCountLeft - rampCountsLeft)) {
-//			// Decelerate
-//			targetSpeedL = -map_speeds(totalCountLeft - countL, 0,
-//					rampCountsLeft,
-//					MOTOR_L_MIN, MOTOR_L_MAX);
-//
-//		} else {
-//			// Constant speed phase
-//			targetSpeedL = -MOTOR_L_MAX;
-//		}
-//
-//		// --- Right motor turning backward (-) ---
-//		if (countR < rampCountsRight) {
-//			// Accelerate
-//			targetSpeedR = -map_speeds(countR, 0, rampCountsRight,
-//			MOTOR_R_MIN, MOTOR_R_MAX);
-//
-//		} else if (countR > (totalCountRight - rampCountsRight)) {
-//			// Decelerate: Speed ramps from CONST_SPEED_R back to 0
-//			targetSpeedR = -map_speeds(totalCountRight - countR, 0,
-//					rampCountsRight,
-//					MOTOR_R_MIN, MOTOR_R_MAX);
-//
-//		} else {
-//			// Constant speed phase
-//			targetSpeedR = -MOTOR_R_MAX;
-//		}
-//
-//		run(targetSpeedL, targetSpeedR);
 		run(-MOTOR_L_NORMAL, -MOTOR_R_NORMAL);
 	}
 	stop_motors();
@@ -198,52 +137,9 @@ void turn_left_encoder(int left_encoder, int right_encoder) {
 
 	int totalCountLeft = left_encoder;
 	int totalCountRight = right_encoder;
-	int rampCountsLeft = totalCountLeft / 3;
-	int rampCountsRight = totalCountRight / 3;
 
 	while (abs(encoder(true) - initialLeftPos) < totalCountLeft
 			&& abs(encoder(false) - initialRightPos) < totalCountRight) {
-//		int countL = abs(encoder(true) - initialLeftPos);
-//		int countR = abs(encoder(false) - initialRightPos);
-//
-//		int targetSpeedL = 0;
-//		int targetSpeedR = 0;
-//
-//		// --- Left motor turning backwards (-) ---
-//		if (countL < rampCountsLeft) {
-//			// Accelerate
-//			targetSpeedL = -map_speeds(countL, 0, rampCountsLeft,
-//			MOTOR_L_MIN, MOTOR_L_MAX);
-//
-//		} else if (countL > (totalCountLeft - rampCountsLeft)) {
-//			// Decelerate
-//			targetSpeedL = -map_speeds(totalCountLeft - countL, 0,
-//					rampCountsLeft,
-//					MOTOR_L_MIN, MOTOR_L_MAX);
-//
-//		} else {
-//			// Constant speed phase
-//			targetSpeedL = -MOTOR_L_MAX;
-//		}
-//
-//		// --- Right motor turning forward (+) ---
-//		if (countR < rampCountsRight) {
-//			// Accelerate
-//			targetSpeedR = map_speeds(countR, 0, rampCountsRight,
-//			MOTOR_R_MIN, MOTOR_R_MAX);
-//
-//		} else if (countR > (totalCountRight - rampCountsRight)) {
-//			// Decelerate: Speed ramps from CONST_SPEED_R back to 0
-//			targetSpeedR = map_speeds(totalCountRight - countR, 0,
-//					rampCountsRight,
-//					MOTOR_R_MIN, MOTOR_R_MAX);
-//
-//		} else {
-//			// Constant speed phase
-//			targetSpeedR = MOTOR_R_MAX;
-//		}
-//
-//		run(targetSpeedL, targetSpeedR);
 		run(-MOTOR_L_NORMAL, MOTOR_R_NORMAL);
 	}
 	stop_motors();
@@ -255,52 +151,9 @@ void turn_right_encoder(int left_encoder, int right_encoder) {
 
 	int totalCountLeft = left_encoder;
 	int totalCountRight = right_encoder;
-	int rampCountsLeft = totalCountLeft / 3;
-	int rampCountsRight = totalCountRight / 3;
 
 	while (abs(encoder(true) - initialLeftPos) < totalCountLeft
 			&& abs(encoder(false) - initialRightPos) < totalCountRight) {
-
-//		int countL = abs(encoder(true) - initialLeftPos);
-//		int countR = abs(encoder(false) - initialRightPos);
-//
-//		int targetSpeedL = 0;
-//		int targetSpeedR = 0;
-//
-//		// --- Left motor turning forwards (+) ---
-//		if (countL < rampCountsLeft) {
-//			// Accelerate
-//			targetSpeedL = map_speeds(countL, 0, rampCountsLeft,
-//			MOTOR_L_MIN, MOTOR_L_MAX);
-//
-//		} else if (countL > (totalCountLeft - rampCountsLeft)) {
-//			// Decelerate
-//			targetSpeedL = map_speeds(totalCountLeft - countL, 0,
-//					rampCountsLeft,
-//					MOTOR_L_MIN, MOTOR_L_MAX);
-//
-//		} else {
-//			// Constant speed phase
-//			targetSpeedL = MOTOR_L_MAX;
-//		}
-//
-//		// --- Right motor turning backward (-) ---
-//		if (countR < rampCountsRight) {
-//			// Accelerate
-//			targetSpeedR = -map_speeds(countR, 0, rampCountsRight,
-//			MOTOR_R_MIN, MOTOR_R_MAX);
-//
-//		} else if (countR > (totalCountRight - rampCountsRight)) {
-//			// Decelerate: Speed ramps from CONST_SPEED_R back to 0
-//			targetSpeedR = -map_speeds(totalCountRight - countR, 0,
-//					rampCountsRight,
-//					MOTOR_R_MIN, MOTOR_R_MAX);
-//
-//		} else {
-//			// Constant speed phase
-//			targetSpeedR = -MOTOR_R_MAX;
-//		}
-
 		run(MOTOR_L_NORMAL, -MOTOR_R_NORMAL);
 	}
 	stop_motors();

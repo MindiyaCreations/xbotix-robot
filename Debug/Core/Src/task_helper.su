@@ -1,8 +1,11 @@
-../Core/Src/task_helper.cpp:15:14:float constrain(float, float, float)	24	static
-../Core/Src/task_helper.cpp:19:6:void change(int, float)	16	static
-../Core/Src/task_helper.cpp:30:7:float get_Kp()	4	static
-../Core/Src/task_helper.cpp:34:7:float get_Kd()	4	static
-../Core/Src/task_helper.cpp:38:5:int get_error()	4	static
-../Core/Src/task_helper.cpp:42:6:void line_follow_move(int, int)	40	static
+../Core/Src/task_helper.cpp:18:14:float constrain(float, float, float)	24	static
+../Core/Src/task_helper.cpp:22:6:void change(int, float)	16	static
+../Core/Src/task_helper.cpp:33:7:float get_Kp()	4	static
+../Core/Src/task_helper.cpp:37:7:float get_Kd()	4	static
+../Core/Src/task_helper.cpp:41:5:int get_error()	4	static
+../Core/Src/task_helper.cpp:45:6:void line_follow_move(int, int)	40	static
+../Core/Src/task_helper.cpp:67:6:void front_align_object(int, int, int)	56	static
 C:\ST\STM32CubeIDE_1.19.0\STM32CubeIDE\plugins\com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.13.3.rel1.win32_1.0.0.202411081344\tools\bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include/c++/13.3.1/bits/stl_algobase.h:233:5:constexpr const _Tp& std::min(const _Tp&, const _Tp&) [with _Tp = float]	16	static
 C:\ST\STM32CubeIDE_1.19.0\STM32CubeIDE\plugins\com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.13.3.rel1.win32_1.0.0.202411081344\tools\bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include/c++/13.3.1/bits/stl_algobase.h:257:5:constexpr const _Tp& std::max(const _Tp&, const _Tp&) [with _Tp = float]	16	static
+C:\ST\STM32CubeIDE_1.19.0\STM32CubeIDE\plugins\com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.13.3.rel1.win32_1.0.0.202411081344\tools\bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include/c++/13.3.1/bits/stl_algobase.h:257:5:constexpr const _Tp& std::max(const _Tp&, const _Tp&) [with _Tp = int]	16	static
+C:\ST\STM32CubeIDE_1.19.0\STM32CubeIDE\plugins\com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.13.3.rel1.win32_1.0.0.202411081344\tools\bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include/c++/13.3.1/bits/stl_algobase.h:233:5:constexpr const _Tp& std::min(const _Tp&, const _Tp&) [with _Tp = int]	16	static

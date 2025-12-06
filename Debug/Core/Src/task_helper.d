@@ -34,7 +34,8 @@ Core/Src/task_helper.o: ../Core/Src/task_helper.cpp ../Core/Inc/main.h \
  ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_tim_ex.h \
  ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart.h \
  ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart_ex.h \
- ../Core/Inc/task_helper.h ../Core/Inc/motor.h ../Core/Inc/motor_speeds.h
+ ../Core/Inc/task_helper.h ../Core/Inc/motor.h ../Core/Inc/motor_speeds.h \
+ ../Core/Inc/sensor.h ../Core/Inc/oled.h ../Core/Inc/fastled.h
 ../Core/Inc/main.h:
 ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal.h:
 ../Core/Inc/stm32h7xx_hal_conf.h:
@@ -74,3 +75,6 @@ Core/Src/task_helper.o: ../Core/Src/task_helper.cpp ../Core/Inc/main.h \
 ../Core/Inc/task_helper.h:
 ../Core/Inc/motor.h:
 ../Core/Inc/motor_speeds.h:
+../Core/Inc/sensor.h:
+../Core/Inc/oled.h:
+../Core/Inc/fastled.h:

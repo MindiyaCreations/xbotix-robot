@@ -43,7 +43,7 @@ void print_sensor() {
 	HAL_Delay(100);
 }
 
-void print_align(int dis,int error) {
+void print_align(int dis,int delta,int error) {
 	ssd1306_Fill(Black);
 	ssd1306_SetCursor(2, 0);
 	char msg_buffer[20];
@@ -51,6 +51,10 @@ void print_align(int dis,int error) {
 	ssd1306_WriteString(msg_buffer, Font_6x8, White);
 
 	ssd1306_SetCursor(2, 10);
+	snprintf(msg_buffer, 20, "delta - %d", delta);
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 20);
 	snprintf(msg_buffer, 20, "error - %d", error);
 	ssd1306_WriteString(msg_buffer, Font_6x8, White);
 	ssd1306_UpdateScreen();

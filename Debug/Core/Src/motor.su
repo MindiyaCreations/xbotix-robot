@@ -4,13 +4,15 @@
 ../Core/Src/motor.cpp:39:6:void runR(int)	16	static
 ../Core/Src/motor.cpp:56:6:void runL(int)	16	static
 ../Core/Src/motor.cpp:72:5:int map_speeds(int, int, int, int, int)	40	static
-../Core/Src/motor.cpp:78:6:void move_forward(int)	40	static
-../Core/Src/motor.cpp:137:6:void move_backward(int)	40	static
-../Core/Src/motor.cpp:195:6:void turn_left_encoder(int, int)	40	static
-../Core/Src/motor.cpp:252:6:void turn_right_encoder(int, int)	40	static
-../Core/Src/motor.cpp:309:6:void turn_left_45(int)	16	static
-../Core/Src/motor.cpp:317:6:void turn_right_45(int)	16	static
-../Core/Src/motor.cpp:325:6:void turn_left_90(int)	16	static
-../Core/Src/motor.cpp:333:6:void turn_right_90(int)	16	static
-../Core/Src/motor.cpp:341:6:void turn_left_180(int)	16	static
-../Core/Src/motor.cpp:349:6:void turn_right_180(int)	16	static
+../Core/Src/motor.cpp:78:6:void move_forward_slow(int)	32	static
+../Core/Src/motor.cpp:92:6:void move_backward_slow(int)	32	static
+../Core/Src/motor.cpp:106:6:void move_forward(int)	32	static
+../Core/Src/motor.cpp:120:6:void move_backward(int)	32	static
+../Core/Src/motor.cpp:134:6:void turn_left_encoder(int, int)	32	static
+../Core/Src/motor.cpp:148:6:void turn_right_encoder(int, int)	32	static
+../Core/Src/motor.cpp:162:6:void turn_left_45(int)	16	static
+../Core/Src/motor.cpp:170:6:void turn_right_45(int)	16	static
+../Core/Src/motor.cpp:178:6:void turn_left_90(int)	16	static
+../Core/Src/motor.cpp:186:6:void turn_right_90(int)	16	static
+../Core/Src/motor.cpp:194:6:void turn_left_180(int)	16	static
+../Core/Src/motor.cpp:202:6:void turn_right_180(int)	16	static

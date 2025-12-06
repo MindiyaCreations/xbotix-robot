@@ -13,4 +13,6 @@
 void tower_led(int isRed);
 void color_sensor(int type);
 
+void front_align_fastled_test(int val, int tol);
+
 #endif

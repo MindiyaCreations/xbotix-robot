@@ -10,6 +10,9 @@ void runL(int targetLeftSpeed);
 void move_forward(int encoder_cnts);
 void move_backward(int encoder_cnts);
 
+void move_forward_slow(int encoder_cnts);
+void move_backward_slow(int encoder_cnts);
+
 void turn_left_45(int isMoveForward);
 void turn_right_45(int isMoveForward);
 
