@@ -29,6 +29,7 @@
 #include "fastled.h"
 #include "oled.h"
 #include "servo.h"
+#include "gyro.h"
 #include "ssd1306.h"
 #include "ssd1306_fonts.h"
 #include "task1.h"
@@ -98,6 +99,11 @@ static void MX_TIM15_Init(void);
 int task_2_arr[3] = { 0, 0, 0 };
 int task_3_green_cnt = 0;
 int task_3_ball_order[5] = { 0, 0, 0, 0, 0 };
+
+float Ax, Ay, Az;
+float Gx, Gy, Gz;
+int Accel_X_RAW, Accel_Y_RAW, Accel_Z_RAW;
+int Gyro_X_RAW, Gyro_Y_RAW, Gyro_Z_RAW;
 /* USER CODE END 0 */
 
 /**
@@ -175,18 +181,23 @@ int main(void) {
 
 	//TOF init
 	tof_init();
+
+	//MPU6050 init
+	gyro_init();
 	/* USER CODE END 2 */
 
 	/* Infinite loop */
 	/* USER CODE BEGIN WHILE */
 
-	int page = 17, type = 0, isKp = 1;
+	int page = 24, type = 0, isKp = 1, tower_color = 0;
+	float z_rotation = 0.0;
+	int z_rotation_init = 1;
 	print_page(page);
 
 	while (1) {
 		if (get_button(2)) { //Blue
 			page += 1;
-			page %= 24;
+			page %= 25;
 			print_page(page);
 			while (get_button(2))
 				;
@@ -419,30 +430,23 @@ int main(void) {
 				battery_holder(3);
 				break;
 			case 23: // TOWER COLOR
-				task2_get_ambient_color();
-				buzzer(1);
-				while (!get_button(1))
-					;
-				task2_calc_color_confidence();
-				print_tower_data(get_tower_values(0), get_tower_values(1),
-						get_tower_values(2), get_tower_values(3),
-						get_tower_values(4), get_tower_values(5));
-				switch (get_color_confidence()) {
-				case 0:				//NOTHING
-					tower_led(3);
-					break;
-				case 1:				//RED
-					tower_led(1);
-					break;
-				case 2:				//GREEN
-					tower_led(2);
-					break;
-				}
-				HAL_Delay(1000);
-				while (!get_button(1))
-					;
-				tower_led(0);
+				front_align_object(550, 5, 0);
+				task2_get_color();
 				print_page(page);
+				break;
+			case 24: // GYRO
+				while (!get_button(2)) {
+					if(z_rotation_init == 1){
+						z_rotation = get_rotation(1);
+						z_rotation_init = 0;
+						continue;
+					}
+					accel_read();
+					gyro_read();
+					z_rotation = get_rotation(0);
+					print_gyro(Ax, Ay, Az, Gx, Gy, Gz,z_rotation);
+//					print_gyro_raw(Accel_X_RAW, Accel_Y_RAW, Accel_Z_RAW, Gyro_X_RAW, Gyro_Y_RAW, Gyro_Z_RAW,z_rotation);
+				}
 				break;
 			}
 			buzzer(3);

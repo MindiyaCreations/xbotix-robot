@@ -25,7 +25,7 @@ void print_sensor() {
 	ssd1306_WriteString(msg_buffer, Font_6x8, White);
 
 	ssd1306_SetCursor(2, 30);
-	snprintf(msg_buffer, 20, "A %d B %d C %d", analogRead(ADC_CHANNEL_3), //Tower Right
+	snprintf(msg_buffer, 20, "R %d G %d C %d", analogRead(ADC_CHANNEL_3), //Tower Right
 	analogRead(ADC_CHANNEL_7), //Tower Left
 	analogRead(ADC_CHANNEL_11) //LDR
 			);
@@ -57,6 +57,44 @@ void print_align(int dis, int delta, int error) {
 	ssd1306_SetCursor(2, 20);
 	snprintf(msg_buffer, 20, "error - %d", error);
 	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+	ssd1306_UpdateScreen();
+}
+
+void print_gyro(float Ax, float Ay, float Az, float Gx, float Gy, float Gz, float z_rotation) {
+	ssd1306_Fill(Black);
+	char msg_buffer[40];
+
+	ssd1306_SetCursor(2, 0);
+	snprintf(msg_buffer, sizeof(msg_buffer), "A: %.3f %.3f %.3f", Ax, Ay, Az);
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 10);
+	snprintf(msg_buffer, sizeof(msg_buffer), "G: %.3f %.3f %.3f", Gx, Gy, Gz);
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 20);
+	snprintf(msg_buffer, sizeof(msg_buffer), "Rot: %.6f", z_rotation);
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_UpdateScreen();
+}
+
+void print_gyro_raw(int Ax, int Ay, int Az, int Gx, int Gy, int Gz, float z_rotation) {
+	ssd1306_Fill(Black);
+	char msg_buffer[40];
+
+	ssd1306_SetCursor(2, 0);
+	snprintf(msg_buffer, sizeof(msg_buffer), "A: %d %d %d", Ax, Ay, Az);
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 10);
+	snprintf(msg_buffer, sizeof(msg_buffer), "G: %d %d %d", Gx, Gy, Gz);
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 20);
+	snprintf(msg_buffer, sizeof(msg_buffer), "Rot: %.6f", z_rotation);
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
 	ssd1306_UpdateScreen();
 }
 
@@ -136,6 +174,9 @@ void print_page(int page) {
 		break;
 	case 23:
 		snprintf(msg_buffer, 20, "Tower Color");
+		break;
+	case 24:
+		snprintf(msg_buffer, 20, "MPU 6050");
 		break;
 	}
 
@@ -259,9 +300,7 @@ void print_tuning_wall(float Kp, float Kd, int isKp, int left, int right,
 	ssd1306_UpdateScreen();
 }
 
-void print_tower_data(float red_confidence, float green_confidence,
-		int ambient_red, int ambient_green, int red_reading,
-		int green_reading) {
+void print_tower_data(int red, int green) {
 	ssd1306_Fill(Black);
 	char msg_buffer[20];
 	ssd1306_SetCursor(2, 0);
@@ -269,13 +308,7 @@ void print_tower_data(float red_confidence, float green_confidence,
 	ssd1306_WriteString(msg_buffer, Font_6x8, White);
 
 	ssd1306_SetCursor(2, 10);
-	snprintf(msg_buffer, 20, "R:%d %d %d", int(red_confidence * 100),
-			ambient_red, red_reading);
-	ssd1306_WriteString(msg_buffer, Font_6x8, White);
-
-	ssd1306_SetCursor(2, 20);
-	snprintf(msg_buffer, 20, "G:%d %d %d", int(green_confidence * 100),
-			ambient_green, green_reading);
+	snprintf(msg_buffer, 20, "R:%d | G:%d", red, green);
 	ssd1306_WriteString(msg_buffer, Font_6x8, White);
 
 	ssd1306_UpdateScreen();

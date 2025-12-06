@@ -126,7 +126,7 @@ int get_right_distance() {
 }
 
 int get_front_distance() {
-//	return analogRead(ADC_CHANNEL_18);
+	return analogRead(ADC_CHANNEL_18);
 	return int(
 			(49560.0 / (float(reading_to_mV(analogRead(ADC_CHANNEL_18))) - 58.0)));
 }
@@ -234,11 +234,13 @@ int get_color_box() {
 	sensor_reading_blue = 0;
 	for (int i = 0; i < 20; i++) {
 		sensor_reading_red += analogRead(ADC_CHANNEL_11);
+		HAL_Delay(10);
 	}
 	color_sensor(2); // BLUE
 	HAL_Delay(100);
 	for (int i = 0; i < 20; i++) {
 		sensor_reading_blue += analogRead(ADC_CHANNEL_11);
+		HAL_Delay(10);
 	}
 	color_sensor(0);
 	if (sensor_reading_red > sensor_reading_blue) {
@@ -255,12 +257,12 @@ int get_color_ball() {
 	sensor_reading_green = 0;
 	for (int i = 0; i < 100; i++) {
 		sensor_reading_red += analogRead(ADC_CHANNEL_11);
-		HAL_Delay(5);
+		HAL_Delay(10);
 	}
 	color_sensor(4); // GREEN
 	for (int i = 0; i < 100; i++) {
 		sensor_reading_green += analogRead(ADC_CHANNEL_11);
-		HAL_Delay(5);
+		HAL_Delay(10);
 	}
 	color_sensor(0);
 	if (sensor_reading_red > sensor_reading_green) {

@@ -36,11 +36,11 @@ Core/Src/main.o: ../Core/Src/main.cpp ../Core/Inc/main.h \
  ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart_ex.h \
  ../Core/Inc/motor.h ../Core/Inc/motor_speeds.h ../Core/Inc/io.h \
  ../Core/Inc/sensor.h ../Core/Inc/helper.h ../Core/Inc/fastled.h \
- ../Core/Inc/oled.h ../Core/Inc/servo.h ../Core/Inc/ssd1306.h \
- ../Core/Inc/ssd1306_conf.h ../Core/Inc/ssd1306_fonts.h \
- ../Core/Inc/ssd1306.h ../Core/Inc/task1.h ../Core/Inc/task2.h \
- ../Core/Inc/task3.h ../Core/Inc/task4.h ../Core/Inc/task5.h \
- ../Core/Inc/task_helper.h
+ ../Core/Inc/oled.h ../Core/Inc/servo.h ../Core/Inc/gyro.h \
+ ../Core/Inc/ssd1306.h ../Core/Inc/ssd1306_conf.h \
+ ../Core/Inc/ssd1306_fonts.h ../Core/Inc/ssd1306.h ../Core/Inc/task1.h \
+ ../Core/Inc/task2.h ../Core/Inc/task3.h ../Core/Inc/task4.h \
+ ../Core/Inc/task5.h ../Core/Inc/task_helper.h
 ../Core/Inc/main.h:
 ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal.h:
 ../Core/Inc/stm32h7xx_hal_conf.h:
@@ -85,6 +85,7 @@ Core/Src/main.o: ../Core/Src/main.cpp ../Core/Inc/main.h \
 ../Core/Inc/fastled.h:
 ../Core/Inc/oled.h:
 ../Core/Inc/servo.h:
+../Core/Inc/gyro.h:
 ../Core/Inc/ssd1306.h:
 ../Core/Inc/ssd1306_conf.h:
 ../Core/Inc/ssd1306_fonts.h:

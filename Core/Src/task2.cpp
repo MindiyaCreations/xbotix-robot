@@ -14,16 +14,10 @@ extern int task_2_arr[3];
 
 static int state = 0;
 static int collected = 0;
-static int ambient_red = 0;
-static int ambient_green = 0;
 static int red_reading = 0;
 static int green_reading = 0;
 
-static float red_confidence = 0;
-static float green_confidence = 0;
-
-#define RED_TRESH 0.75
-#define GREEN_TRESH 0.75
+#define LIT_TRESH 80
 
 void task2_oled_init() {
 	ssd1306_Fill(Black);
@@ -46,50 +40,59 @@ void task2_oled_state() {
 	ssd1306_UpdateScreen();
 }
 
-void task2_get_ambient_color() {
-	ambient_red = tower_color(1);
-	ambient_green = tower_color(0);
-}
-
-void task2_calc_color_confidence() {
-	red_reading = tower_color(1);
-	green_reading = tower_color(0);
-	red_confidence = (red_reading - ambient_red) / ambient_red;
-	green_confidence = (green_reading - ambient_green) / ambient_green;
-}
-
-float get_tower_values(int type) {
+int task2_get_tower_values(int type) {
 	switch (type) {
 	case 0:
-		return red_confidence;
-		break;
-	case 1:
-		return green_confidence;
-		break;
-	case 2:
-		return ambient_red;
-		break;
-	case 3:
-		return ambient_green;
-		break;
-	case 4:
 		return red_reading;
 		break;
-	case 5:
+	case 1:
 		return green_reading;
 		break;
 	}
 	return -1;
 }
 
-int get_color_confidence() {
-	if (red_confidence >= RED_TRESH || green_confidence >= GREEN_TRESH) {
-		if (red_confidence < green_confidence) {
-			return 2;
-		}
-		return 1;
+int task2_calc_color() {
+	red_reading = tower_color(1);
+	green_reading = tower_color(0);
+	if (abs(red_reading - green_reading) > LIT_TRESH) {
+		if (red_reading > green_reading)
+			return 1;
+		return 2;
 	}
 	return 0;
+}
+
+void task2_get_color() {
+	stop_motors();
+	int color = task2_calc_color();
+	if (color == 1) {
+		task_2_arr[collected] = 0;
+		tower_led(1);
+		buzzer(1);
+	} else if (color == 2) {
+		task_2_arr[collected] = 1;
+		tower_led(2);
+		buzzer(2);
+	} else {
+		tower_led(3);
+		buzzer(3);
+		move_backward_slow(800); //Avoid the arm hitting the tower
+		arm(20);
+		move_forward_slow(570); //Press the tower
+		HAL_Delay(1000);
+		color = task2_calc_color();
+		if (color == 1) {
+			task_2_arr[collected] = 0;
+			tower_led(1);
+		} else {
+			task_2_arr[collected] = 1;
+			tower_led(2);
+		}
+		move_backward_slow(800);
+		arm(0);
+	}
+	tower_led(0);
 }
 
 void task2() {
@@ -112,47 +115,18 @@ void task2() {
 			if (collected == 3)
 				continue;
 			state = 1;
-			task2_get_ambient_color();
 			continue;
 		} else if (state == 0 && (junction == 4 || junction == 6)) { // Right
 			turn_right_90(1);
 			if (collected == 3)
 				continue;
 			state = 2;
-			task2_get_ambient_color();
 			continue;
 		}
 
 		if ((state == 1 || state == 2) && (get_front_distance() < 10)) {
 //			if ((state == 1 || state == 2) && (junction == 2)) {
-			stop_motors();
-			task2_calc_color_confidence();
-			if (red_confidence < RED_TRESH) {
-				task_2_arr[collected] = 0;
-				tower_led(1);
-				buzzer(1);
-			} else if (green_confidence < GREEN_TRESH) {
-				task_2_arr[collected] = 1;
-				tower_led(0);
-				buzzer(2);
-			} else {
-				buzzer(3);
-				move_backward(500); //Avoid the arm hitting the tower
-				arm(20);
-				move_forward(500); //Press the tower
-				HAL_Delay(1000);
-				task2_calc_color_confidence();
-				if (red_confidence < RED_TRESH) {
-					task_2_arr[collected] = 0;
-					tower_led(1);
-				} else {
-					task_2_arr[collected] = 1;
-					tower_led(0);
-				}
-				move_backward(500);
-				arm(0);
-			}
-
+			task2_get_color();
 			turn_left_180(0);
 
 			state += 2;

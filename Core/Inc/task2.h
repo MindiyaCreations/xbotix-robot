@@ -2,10 +2,8 @@
 #define INC_TASK2_H_
 
 void task2();
-void task2_get_ambient_color();
-void task2_calc_color_confidence();
-
-float get_tower_values(int type);
-int get_color_confidence();
+int task2_calc_color();
+void task2_get_color();
+int task2_get_tower_values(int type);
 
 #endif

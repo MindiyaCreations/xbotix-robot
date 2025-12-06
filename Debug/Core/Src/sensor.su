@@ -12,5 +12,5 @@
 ../Core/Src/sensor.cpp:207:5:int get_opto_isolator()	8	static
 ../Core/Src/sensor.cpp:215:5:int get_color_sensor_values(int)	16	static
 ../Core/Src/sensor.cpp:230:5:int get_color_box()	16	static
-../Core/Src/sensor.cpp:252:5:int get_color_ball()	16	static
-../Core/Src/sensor.cpp:273:5:int tower_color(int)	24	static
+../Core/Src/sensor.cpp:254:5:int get_color_ball()	16	static
+../Core/Src/sensor.cpp:275:5:int tower_color(int)	24	static

@@ -1,7 +1,6 @@
-../Core/Src/task2.cpp:28:6:void task2_oled_init()	1
-../Core/Src/task2.cpp:37:6:void task2_oled_state()	2
-../Core/Src/task2.cpp:49:6:void task2_get_ambient_color()	1
-../Core/Src/task2.cpp:54:6:void task2_calc_color_confidence()	1
-../Core/Src/task2.cpp:61:7:float get_tower_values(int)	7
-../Core/Src/task2.cpp:85:5:int get_color_confidence()	4
-../Core/Src/task2.cpp:95:6:void task2()	22
+../Core/Src/task2.cpp:22:6:void task2_oled_init()	1
+../Core/Src/task2.cpp:31:6:void task2_oled_state()	2
+../Core/Src/task2.cpp:43:5:int task2_get_tower_values(int)	3
+../Core/Src/task2.cpp:55:5:int task2_calc_color()	3
+../Core/Src/task2.cpp:66:6:void task2_get_color()	4
+../Core/Src/task2.cpp:98:6:void task2()	19

@@ -1,4 +1,5 @@
 "./Core/Src/fastled.o"
+"./Core/Src/gyro.o"
 "./Core/Src/helper.o"
 "./Core/Src/io.o"
 "./Core/Src/main.o"

@@ -67,21 +67,21 @@ void line_follow_move(int sensor_reading, int autocorrect) {
 void front_align_object(int distance, int tolarance, int debug) {
 	stop_motors();
 	int front_dis = get_front_distance();
-	float alpha = 0.8;
+	float alpha = 1;
 	int error;
 	int correct_cnt = 0;
 	while (true) {
 		front_dis = int(
 				(get_front_distance() * alpha) + (front_dis * (1 - alpha)));
-		error = min(max(abs(front_dis - distance) * 50, 600), 800);
+		error = min(max(abs(front_dis - distance) * 2, 600), 800);
 
 		if (debug) {
 			print_align(front_dis, (front_dis - distance), error);
-			front_align_fastled_test(front_dis - distance, tolarance);
+			front_align_fastled_test(-front_dis + distance, tolarance);
 		}
 
 		if (abs((front_dis - distance)) > tolarance) {
-			if (front_dis > distance) {
+			if (front_dis < distance) {
 				run(error, error);
 			} else {
 				run(-error, -error);
@@ -90,10 +90,12 @@ void front_align_object(int distance, int tolarance, int debug) {
 		} else {
 			stop_motors();
 			correct_cnt += 1;
-			if (correct_cnt >= 50)
+			if (correct_cnt >= 20)
 				break;
 		}
+
+		HAL_Delay(10);
 	}
-	tower_led(0);
 	stop_motors();
+	tower_led(0);
 }
