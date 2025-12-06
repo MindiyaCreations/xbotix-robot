@@ -205,11 +205,11 @@ void task4() {
 			continue;
 		}
 
-		while(state == 1 && junction == 2 && L == 0 && R == 0){
-			run(MOTOR_L_NORMAL,MOTOR_R_NORMAL);
+		while (state == 1 && junction == 2 && L == 0 && R == 0) {
+			run(MOTOR_L_NORMAL, MOTOR_R_NORMAL);
 			int L = get_ir_left();
 			int R = get_ir_right();
-			if(L == 1 && R == 1){
+			if (L == 1 && R == 1) {
 				state = 2;
 				break;
 			}
@@ -233,10 +233,10 @@ void task4() {
 			continue;
 		}
 
-		while(state == 3 && junction == 2){
+		while (state == 3 && junction == 2) {
 			sensor_reading = get_line_sensors();
 			junction = get_junction_type(sensor_reading);
-			run(MOTOR_L_NORMAL,MOTOR_R_NORMAL);
+			run(MOTOR_L_NORMAL, MOTOR_R_NORMAL);
 		}
 
 		if (state == 3 && junction != 2) {
@@ -249,7 +249,7 @@ void task4() {
 			break;
 		}
 
-		line_follow_move(sensor_reading,0);
+		line_follow_move(sensor_reading, 0);
 		task4_oled_state();
 	}
 	stop_motors();

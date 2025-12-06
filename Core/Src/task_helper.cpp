@@ -90,7 +90,7 @@ void front_align_object(int distance, int tolarance, int debug) {
 		} else {
 			stop_motors();
 			correct_cnt += 1;
-			if(correct_cnt >= 50)
+			if (correct_cnt >= 50)
 				break;
 		}
 	}

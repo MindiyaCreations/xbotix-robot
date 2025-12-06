@@ -41,7 +41,7 @@ void task2_oled_state() {
 	print_state = state;
 	char msg_buffer[20];
 	ssd1306_SetCursor(2, 10);
-	snprintf(msg_buffer, 20, "%d %d", state,collected);
+	snprintf(msg_buffer, 20, "%d %d", state, collected);
 	ssd1306_WriteString(msg_buffer, Font_6x8, White);
 	ssd1306_UpdateScreen();
 }
@@ -58,8 +58,8 @@ void task2_calc_color_confidence() {
 	green_confidence = (green_reading - ambient_green) / ambient_green;
 }
 
-float get_tower_values(int type){
-	switch(type){
+float get_tower_values(int type) {
+	switch (type) {
 	case 0:
 		return red_confidence;
 		break;
@@ -82,9 +82,9 @@ float get_tower_values(int type){
 	return -1;
 }
 
-int get_color_confidence(){
-	if(red_confidence >= RED_TRESH || green_confidence >= GREEN_TRESH){
-		if(red_confidence < green_confidence){
+int get_color_confidence() {
+	if (red_confidence >= RED_TRESH || green_confidence >= GREEN_TRESH) {
+		if (red_confidence < green_confidence) {
 			return 2;
 		}
 		return 1;
@@ -101,7 +101,7 @@ void task2() {
 		int sensor_reading = get_line_sensors();
 		int junction = get_junction_type(sensor_reading);
 
-		if (junction == 2 && collected == 3){
+		if (junction == 2 && collected == 3) {
 			stop_motors();
 			buzzer(5);
 			return;
@@ -109,14 +109,14 @@ void task2() {
 
 		if (state == 0 && (junction == 3 || junction == 5)) { // Left
 			turn_left_90(1);
-			if(collected == 3)
+			if (collected == 3)
 				continue;
 			state = 1;
 			task2_get_ambient_color();
 			continue;
 		} else if (state == 0 && (junction == 4 || junction == 6)) { // Right
 			turn_right_90(1);
-			if(collected == 3)
+			if (collected == 3)
 				continue;
 			state = 2;
 			task2_get_ambient_color();
@@ -172,7 +172,7 @@ void task2() {
 			continue;
 		}
 
-		line_follow_move(sensor_reading,0);
+		line_follow_move(sensor_reading, 0);
 		task2_oled_state();
 	}
 }

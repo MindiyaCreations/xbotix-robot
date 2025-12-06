@@ -117,15 +117,15 @@ float get_Kd_wall() {
 	return Kd;
 }
 
-int get_error_wall(){
+int get_error_wall() {
 	return error;
 }
 
-int get_l_wall_following(){
+int get_l_wall_following() {
 	return motor_l;
 }
 
-int get_r_wall_following(){
+int get_r_wall_following() {
 	return motor_r;
 }
 

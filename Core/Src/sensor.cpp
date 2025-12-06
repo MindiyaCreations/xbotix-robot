@@ -50,7 +50,7 @@ void tof_init() {
 			18 * 65536);
 	// 2. Signal Rate (0.25 MCPS) - Increases sensitivity to dark/far objects
 	VL53L0X_SetLimitCheckValue(&sensor_l,
-			VL53L0X_CHECKENABLE_SIGNAL_RATE_FINAL_RANGE, 16384); // 0.25 * 65536
+	VL53L0X_CHECKENABLE_SIGNAL_RATE_FINAL_RANGE, 16384); // 0.25 * 65536
 	// 3. Timing Budget (33ms) - Standard speed
 	VL53L0X_SetMeasurementTimingBudgetMicroSeconds(&sensor_l, 33000);
 
@@ -81,7 +81,7 @@ void tof_init() {
 			18 * 65536);
 	// 2. Signal Rate
 	VL53L0X_SetLimitCheckValue(&sensor_r,
-			VL53L0X_CHECKENABLE_SIGNAL_RATE_FINAL_RANGE, 16384);
+	VL53L0X_CHECKENABLE_SIGNAL_RATE_FINAL_RANGE, 16384);
 	// 3. Timing Budget
 	VL53L0X_SetMeasurementTimingBudgetMicroSeconds(&sensor_r, 33000);
 

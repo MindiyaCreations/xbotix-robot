@@ -13,7 +13,7 @@ extern TIM_HandleTypeDef htim15;
 void led_update(void) {
 	while (!okay_to_update) {
 	}
-	uint32_t current_bit = RESET_CYCLES/2;
+	uint32_t current_bit = RESET_CYCLES / 2;
 
 	for (int i = 0; i < DMA_BUF_SIZE; i++)
 		pwm_data_buffer[i] = 0;
@@ -101,15 +101,15 @@ void color_sensor(int type) {
 	led_update();
 }
 
-void front_align_fastled_test(int val,int tol){
+void front_align_fastled_test(int val, int tol) {
 	led_color_data[1][0] = 0; //G
 	led_color_data[1][1] = 0; //R
 	led_color_data[1][2] = 0; //B
-	if(val < -tol){
-		led_color_data[1][1] = std::min(-val*20,255);
-	}else if(val > tol){
-		led_color_data[1][2] = std::min(val*20,255);
-	}else{
+	if (val < -tol) {
+		led_color_data[1][1] = std::min(-val * 20, 255);
+	} else if (val > tol) {
+		led_color_data[1][2] = std::min(val * 20, 255);
+	} else {
 		led_color_data[1][0] = 255;
 	}
 	led_update();
