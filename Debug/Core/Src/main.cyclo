@@ -1,15 +1,17 @@
-../Core/Src/main.cpp:107:5:int main()	63
-../Core/Src/main.cpp:455:6:void SystemClock_Config()	4
-../Core/Src/main.cpp:515:13:void MX_ADC1_Init()	4
-../Core/Src/main.cpp:584:13:void MX_I2C1_Init()	4
-../Core/Src/main.cpp:632:13:void MX_TIM1_Init()	10
-../Core/Src/main.cpp:724:13:void MX_TIM2_Init()	3
-../Core/Src/main.cpp:773:13:void MX_TIM3_Init()	9
+../Core/Src/main.cpp:107:5:int main()	69
+../Core/Src/main.cpp:474:6:void SystemClock_Config()	4
+../Core/Src/main.cpp:532:13:void MX_ADC1_Init()	4
+../Core/Src/main.cpp:597:13:void MX_I2C1_Init()	4
+../Core/Src/main.cpp:642:13:void MX_TIM1_Init()	10
+../Core/Src/main.cpp:730:13:void MX_TIM2_Init()	3
+../Core/Src/main.cpp:777:13:void MX_TIM3_Init()	9
 ../Core/Src/main.cpp:844:13:void MX_TIM4_Init()	7
-../Core/Src/main.cpp:907:13:void MX_TIM5_Init()	3
-../Core/Src/main.cpp:956:13:void MX_TIM15_Init()	7
-../Core/Src/main.cpp:1032:13:void MX_UART4_Init()	5
-../Core/Src/main.cpp:1078:13:void MX_DMA_Init()	1
-../Core/Src/main.cpp:1096:13:void MX_GPIO_Init()	1
-../Core/Src/main.cpp:1155:6:void MPU_Config()	1
-../Core/Src/main.cpp:1186:6:void Error_Handler()	1
+../Core/Src/main.cpp:903:13:void MX_TIM5_Init()	3
+../Core/Src/main.cpp:950:13:void MX_TIM15_Init()	7
+../Core/Src/main.cpp:1022:13:void MX_UART4_Init()	5
+../Core/Src/main.cpp:1065:13:void MX_DMA_Init()	1
+../Core/Src/main.cpp:1082:13:void MX_GPIO_Init()	1
+../Core/Src/main.cpp:1141:6:void MPU_Config()	1
+../Core/Src/main.cpp:1171:6:void Error_Handler()	1
+C:\ST\STM32CubeIDE_1.19.0\STM32CubeIDE\plugins\com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.13.3.rel1.win32_1.0.0.202411081344\tools\bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include/c++/13.3.1/bits/stl_algobase.h:257:5:constexpr const _Tp& std::max(const _Tp&, const _Tp&) [with _Tp = int]	2
+C:\ST\STM32CubeIDE_1.19.0\STM32CubeIDE\plugins\com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.13.3.rel1.win32_1.0.0.202411081344\tools\bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include/c++/13.3.1/bits/stl_algobase.h:233:5:constexpr const _Tp& std::min(const _Tp&, const _Tp&) [with _Tp = int]	2

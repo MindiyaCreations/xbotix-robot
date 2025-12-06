@@ -53,6 +53,7 @@ void task1_get_box(int debug) {
 
 	//Get to the box gripping point and grip the box
 	arm(10);
+	move_forward(200);
 	gripper(10);
 
 	//Get the arm to the position to adjust the battery lock
@@ -124,42 +125,103 @@ void task1() {
 		int sensor_reading = get_line_sensors();
 		int junction = get_junction_type(sensor_reading);
 
+		if (state <= 2) {
+			// Implement left rule and right rule
+			if (junction == 3) {
+				turn_left_90(1);
+				continue;
+			} else if (junction == 4) {
+				turn_right_90(1);
+				continue;
+			}
+		}
+
 		//end of the line
 		if (junction == 1 && abs(get_error()) < 300) {
 			stop_motors();
 			turn_left_180(0);
+			continue;
 		}
 
 		if (get_front_distance() < 10) {
-			arm(0);
-			box_lock(1);
-			gripper(0);
-			arm(10);
-			gripper(10);
-
+			task1_get_box(0);
 			//box not loaded
 			if (task_1_f_box == 0) {
-				arm(11);
-				gripper(0);
-				arm(0);
-				box_lock(0);
-				color_box = get_color_box();
-				if (color_box == 1) {
-					tower_led(1);
-					task_1_f_box = 1;
-				} else {
-					tower_led(3);
-					task_1_f_box = 2;
-				}
-				print_color_data(get_color_sensor_values(0),
-						get_color_sensor_values(2));
-			} else {
-
+				task1_get_box_color(0);
 			}
-
+			task_1_f_box = 1;
+			state += 1;
+			continue;
 		}
 
-		line_follow_move(sensor_reading, 0);
+		if (state == 2 && junction == 2 && get_ir_left() && get_ir_right()) {
+			move_forward(100);
+			sensor_reading = get_line_sensors();
+			junction = get_junction_type(sensor_reading);
+			if (junction != 1) {
+				state = 3;
+				continue;
+			}
+		}
+
+		if (state == 3 && junction == 2) {
+			if (color_box == 1) { // BLUE - Hand | RED - Stored
+				turn_right_90(1);
+			} else { //RED - Hand | BLUE - Stored
+				turn_left_90(1);
+			}
+			state = 4;
+		}
+
+		if (state == 4 && junction != 0) {
+			if (junction == 7) {
+				task1_unload_box(0);
+				move_backward(400);
+				turn_left_180(0);
+				state = 5;
+			} else {
+				state = 2;
+			}
+			continue;
+		}
+
+		if (state == 5 && (junction == 3 || junction == 4)) {
+			move_forward(300);
+			state = 6;
+			continue;
+		}
+
+		if (state == 6 && junction == 7) {
+			task1_unload_box_lock(0);
+			task1_unload_box(0);
+			move_backward(400);
+			turn_left_180(0);
+			state = 7;
+			continue;
+		}
+
+		if (state == 7 && (junction == 3 || junction == 4)) {
+			if (junction == 3) {
+				turn_left_90(1);
+			} else {
+				turn_right_90(1);
+			}
+			state = 8;
+			continue;
+		}
+
+		if (state == 8 && junction == 2) {
+			turn_right_90(1);
+			state = 9;
+			continue;
+		}
+
+		if (state == 9 && junction == 3) {
+			turn_left_90(1);
+			break;
+		}
+
+		line_follow_move(sensor_reading, 1);
 		task1_oled_state();
 	}
 }

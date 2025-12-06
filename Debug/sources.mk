@@ -41,4 +41,5 @@ SUBDIRS := \
 Core/Src \
 Core/Startup \
 Drivers/STM32H7xx_HAL_Driver/Src \
+Drivers/VL53L0X/src \
 

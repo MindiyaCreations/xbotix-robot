@@ -43,6 +43,19 @@ void print_sensor() {
 	HAL_Delay(100);
 }
 
+void print_align(int dis,int error) {
+	ssd1306_Fill(Black);
+	ssd1306_SetCursor(2, 0);
+	char msg_buffer[20];
+	snprintf(msg_buffer, 20, "F - %d", dis);
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 10);
+	snprintf(msg_buffer, 20, "error - %d", error);
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+	ssd1306_UpdateScreen();
+}
+
 void print_page(int page) {
 	ssd1306_Fill(Black);
 	char msg_buffer[20];
@@ -207,7 +220,7 @@ void print_tuning(float Kp, float Kd, int isKp, int sensor_reading,int error) {
 	ssd1306_UpdateScreen();
 }
 
-void print_tuning_wall(float Kp, float Kd, int isKp, int left, int right ,int error) {
+void print_tuning_wall(float Kp, float Kd, int isKp, int left, int right ,int error, int left_speed, int right_speed) {
 	ssd1306_Fill(Black);
 	char msg_buffer[20];
 	ssd1306_SetCursor(2, 0);
@@ -228,6 +241,10 @@ void print_tuning_wall(float Kp, float Kd, int isKp, int left, int right ,int er
 
 	ssd1306_SetCursor(2, 40);
 	snprintf(msg_buffer, 20, "Error = %d", error);
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 50);
+	snprintf(msg_buffer, 20, "L = %d | R = %d", left_speed, right_speed);
 	ssd1306_WriteString(msg_buffer, Font_6x8, White);
 
 	ssd1306_UpdateScreen();

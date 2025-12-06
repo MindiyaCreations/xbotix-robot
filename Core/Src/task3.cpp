@@ -17,7 +17,7 @@ using namespace std;
 extern int task_3_green_cnt;
 extern int task_3_ball_order[5]; // 0 - Green | 1 - Red
 
-#define open_distance 20
+#define open_distance 190
 
 static int state = 0;
 static int collected = 0;
@@ -27,6 +27,8 @@ static int prev_error = 0;
 static float Kp = 0.1;
 static float Kd = 0;
 static int error = 0;
+
+static int motor_l = 0, motor_r = 0;
 
 inline float constrain(float s, float a, float b) {
 	return max(min(s, b), a);
@@ -119,20 +121,28 @@ int get_error_wall(){
 	return error;
 }
 
+int get_l_wall_following(){
+	return motor_l;
+}
+
+int get_r_wall_following(){
+	return motor_r;
+}
+
 void wall_follow_move(int left, int right) {
 	if (left < open_distance)
-		error += left - 7.5;
+		error += left - 85;
 
 	if (right < open_distance)
-		error -= right - 7.5;
+		error -= right - 85;
 
 	error = (error * Kp) + ((error - prev_error) * Kd);
 	prev_error = error;
 
-	int L = constrain(MOTOR_L_NORMAL + error, MOTOR_L_MIN, MOTOR_L_MAX);
-	int R = constrain(MOTOR_R_NORMAL - error, MOTOR_R_MIN, MOTOR_R_MAX);
+	motor_l = constrain(MOTOR_L_NORMAL - error, MOTOR_L_MIN, MOTOR_L_MAX);
+	motor_r = constrain(MOTOR_R_NORMAL + error, MOTOR_R_MIN, MOTOR_R_MAX);
 
-	run(L, R);
+	run(motor_l, motor_r);
 }
 
 void task3() {

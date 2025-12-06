@@ -34,7 +34,16 @@ Core/Src/sensor.o: ../Core/Src/sensor.cpp ../Core/Inc/sensor.h \
  ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_tim_ex.h \
  ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart.h \
  ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart_ex.h \
- ../Core/Inc/fastled.h ../Core/Inc/io.h
+ ../Core/Inc/fastled.h ../Core/Inc/io.h \
+ ../Drivers/VL53L0X/inc/vl53l0x_api.h \
+ ../Drivers/VL53L0X/inc/vl53l0x_api_strings.h \
+ ../Drivers/VL53L0X/inc/vl53l0x_def.h \
+ ../Drivers/VL53L0X/inc/vl53l0x_device.h \
+ ../Drivers/VL53L0X/inc/vl53l0x_types.h \
+ ../Drivers/VL53L0X/inc/vl53l0x_platform.h \
+ ../Drivers/VL53L0X/inc/vl53l0x_platform_log.h \
+ ../Drivers/VL53L0X/inc/vl53l0x_i2c_platform.h \
+ ../Drivers/VL53L0X/inc/vl53l0x_platform.h
 ../Core/Inc/sensor.h:
 ../Core/Inc/main.h:
 ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal.h:
@@ -74,3 +83,12 @@ Core/Src/sensor.o: ../Core/Src/sensor.cpp ../Core/Inc/sensor.h \
 ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart_ex.h:
 ../Core/Inc/fastled.h:
 ../Core/Inc/io.h:
+../Drivers/VL53L0X/inc/vl53l0x_api.h:
+../Drivers/VL53L0X/inc/vl53l0x_api_strings.h:
+../Drivers/VL53L0X/inc/vl53l0x_def.h:
+../Drivers/VL53L0X/inc/vl53l0x_device.h:
+../Drivers/VL53L0X/inc/vl53l0x_types.h:
+../Drivers/VL53L0X/inc/vl53l0x_platform.h:
+../Drivers/VL53L0X/inc/vl53l0x_platform_log.h:
+../Drivers/VL53L0X/inc/vl53l0x_i2c_platform.h:
+../Drivers/VL53L0X/inc/vl53l0x_platform.h:

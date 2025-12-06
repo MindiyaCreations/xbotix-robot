@@ -8,6 +8,9 @@ float get_Kp_wall();
 float get_Kd_wall();
 int get_error_wall();
 
+int get_r_wall_following();
+int get_l_wall_following();
+
 void task3_get_ball(int debug);
 void task3_release_ball(int debug);
 

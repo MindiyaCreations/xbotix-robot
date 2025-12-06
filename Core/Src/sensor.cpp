@@ -2,11 +2,76 @@
 #include "main.h"
 #include "fastled.h"
 #include "io.h"
+#include "vl53l0x_api.h"
+#include "vl53l0x_platform.h"
 
 extern ADC_HandleTypeDef hadc1;
+extern I2C_HandleTypeDef hi2c1;
 ADC_ChannelConfTypeDef ADC_CH_Cfg = { 0 };
 static int sensor_reading_red = 0, sensor_reading_green = 0,
 		sensor_reading_blue = 0;
+
+VL53L0X_Dev_t sensor_l, sensor_r;
+
+void tof_init() {
+	VL53L0X_Error Status = VL53L0X_ERROR_NONE;
+	uint32_t refSpadCount;
+	uint8_t isApertureSpads;
+	uint8_t VhvSettings;
+	uint8_t PhaseCal;
+
+	// --- STEP 1: SILENCE THE RIGHT SENSOR (PD4) ---
+	// We assume 'sensor_r' is the one connected to PD4.
+	// If 'sensor_l' is on PD4, swap the logic below!
+	HAL_GPIO_WritePin(GPIOD, GPIO_PIN_4, GPIO_PIN_RESET);
+	HAL_Delay(10);
+
+	// --- STEP 2: CONFIGURE LEFT SENSOR (Always On) ---
+	sensor_l.I2cHandle = &hi2c1;
+	sensor_l.I2cDevAddr = 0x52; // Default address
+
+	// A. Basic Init
+	VL53L0X_DataInit(&sensor_l);
+	VL53L0X_StaticInit(&sensor_l);
+
+	// B. Change Address immediately
+	// Note: Check return status! If this fails, nothing else works.
+	Status = VL53L0X_SetDeviceAddress(&sensor_l, 0x30 * 2);
+	if (Status == VL53L0X_ERROR_NONE) {
+		sensor_l.I2cDevAddr = 0x60; // Update struct manually
+	}
+
+	// C. Calibrate Left Sensor NOW (While the other is still off)
+	VL53L0X_PerformRefSpadManagement(&sensor_l, &refSpadCount,
+			&isApertureSpads);
+	VL53L0X_PerformRefCalibration(&sensor_l, &VhvSettings, &PhaseCal); // <--- WAS MISSING
+
+	// D. Start Left Sensor
+	VL53L0X_SetDeviceMode(&sensor_l, VL53L0X_DEVICEMODE_CONTINUOUS_RANGING);
+	VL53L0X_StartMeasurement(&sensor_l);
+
+	// --- STEP 3: WAKE UP RIGHT SENSOR ---
+	HAL_GPIO_WritePin(GPIOD, GPIO_PIN_4, GPIO_PIN_SET);
+	HAL_Delay(10); // Allow boot time
+
+	// --- STEP 4: CONFIGURE RIGHT SENSOR ---
+	sensor_r.I2cHandle = &hi2c1;
+	sensor_r.I2cDevAddr = 0x52; // Default address
+
+	// A. Basic Init
+	VL53L0X_DataInit(&sensor_r);
+	VL53L0X_StaticInit(&sensor_r);
+
+	// B. Calibrate Right Sensor
+	VL53L0X_PerformRefSpadManagement(&sensor_r, &refSpadCount,
+			&isApertureSpads);
+	VL53L0X_PerformRefCalibration(&sensor_r, &VhvSettings, &PhaseCal); // <--- WAS MISSING
+
+	// C. Start Right Sensor
+	VL53L0X_SetDeviceMode(&sensor_r, VL53L0X_DEVICEMODE_CONTINUOUS_RANGING);
+	VL53L0X_StartMeasurement(&sensor_r);
+
+}
 
 int analogRead(int ADC_Channels) {
 	ADC_CH_Cfg.Rank = ADC_REGULAR_RANK_1;
@@ -23,21 +88,28 @@ int reading_to_mV(int reading) {
 }
 
 int get_left_distance() {
-	return reading_to_mV(analogRead(ADC_CHANNEL_4));
-	return int(
-			(129600.0 / (float(reading_to_mV(analogRead(ADC_CHANNEL_4))) - 34.0))
-					- 4.2);
+	VL53L0X_RangingMeasurementData_t data;
+	VL53L0X_GetRangingMeasurementData(&sensor_l, &data);
+	return data.RangeMilliMeter;
+//	return reading_to_mV(analogRead(ADC_CHANNEL_4));
+//	return int(
+//			(129600.0 / (float(reading_to_mV(analogRead(ADC_CHANNEL_4))) - 34.0))
+//					- 4.2);
 }
 
 int get_right_distance() {
-	return reading_to_mV(analogRead(ADC_CHANNEL_14));
-	return int(
-			(129600.0
-					/ (float(reading_to_mV(analogRead(ADC_CHANNEL_14))) - 34.0))
-					- 4.2);
+	VL53L0X_RangingMeasurementData_t data;
+	VL53L0X_GetRangingMeasurementData(&sensor_r, &data);
+	return data.RangeMilliMeter;
+//	return reading_to_mV(analogRead(ADC_CHANNEL_14));
+//	return int(
+//			(129600.0
+//					/ (float(reading_to_mV(analogRead(ADC_CHANNEL_14))) - 34.0))
+//					- 4.2);
 }
 
 int get_front_distance() {
+	return analogRead(ADC_CHANNEL_18);
 	return int(
 			(49560.0 / (float(reading_to_mV(analogRead(ADC_CHANNEL_18))) - 58.0)));
 }
@@ -107,6 +179,9 @@ int get_junction_type(int sensor) {
 		break;
 	case 225: // Right turn Task 2
 		return 6;
+		break;
+	case 60: // Box placement Task 1
+		return 7;
 		break;
 	}
 	return 0;

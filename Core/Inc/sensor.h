@@ -20,4 +20,6 @@ int get_color_box();
 int tower_color(int isRed);
 int get_color_sensor_values(int type);
 
+void tof_init();
+
 #endif
