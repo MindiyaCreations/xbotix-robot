@@ -7,12 +7,15 @@
 ../Core/Src/motor.cpp:78:6:void move_forward_slow(int)	4
 ../Core/Src/motor.cpp:92:6:void move_backward_slow(int)	4
 ../Core/Src/motor.cpp:106:6:void move_forward(int)	4
-../Core/Src/motor.cpp:120:6:void move_backward(int)	4
-../Core/Src/motor.cpp:134:6:void turn_left_encoder(int, int)	4
-../Core/Src/motor.cpp:148:6:void turn_right_encoder(int, int)	4
-../Core/Src/motor.cpp:162:6:void turn_left_45(int)	2
-../Core/Src/motor.cpp:170:6:void turn_right_45(int)	2
-../Core/Src/motor.cpp:178:6:void turn_left_90(int)	2
-../Core/Src/motor.cpp:186:6:void turn_right_90(int)	2
-../Core/Src/motor.cpp:194:6:void turn_left_180(int)	2
-../Core/Src/motor.cpp:202:6:void turn_right_180(int)	2
+../Core/Src/motor.cpp:120:6:void move_forward_no_stop(int)	4
+../Core/Src/motor.cpp:133:6:void move_backward(int)	4
+../Core/Src/motor.cpp:147:6:void turn_left_encoder(int, int)	4
+../Core/Src/motor.cpp:161:6:void turn_right_encoder(int, int)	4
+../Core/Src/motor.cpp:175:6:void turn_left_45(int)	2
+../Core/Src/motor.cpp:183:6:void turn_right_45(int)	2
+../Core/Src/motor.cpp:191:6:void turn_left_90(int)	2
+../Core/Src/motor.cpp:199:6:void turn_right_90(int)	2
+../Core/Src/motor.cpp:207:6:void turn_left_180(int)	2
+../Core/Src/motor.cpp:215:6:void turn_right_180(int)	2
+../Core/Src/motor.cpp:223:6:void turn_left_90_wall(int)	3
+../Core/Src/motor.cpp:234:6:void turn_right_90_wall(int)	3

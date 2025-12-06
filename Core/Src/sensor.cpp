@@ -107,7 +107,7 @@ int reading_to_mV(int reading) {
 int get_left_distance() {
 	VL53L0X_RangingMeasurementData_t datal;
 	VL53L0X_GetRangingMeasurementData(&sensor_l, &datal);
-	return datal.RangeMilliMeter;
+	return int((datal.RangeMilliMeter - 16.2)/1.03);
 //	return reading_to_mV(analogRead(ADC_CHANNEL_4));
 //	return int(
 //			(129600.0 / (float(reading_to_mV(analogRead(ADC_CHANNEL_4))) - 34.0))
@@ -117,7 +117,7 @@ int get_left_distance() {
 int get_right_distance() {
 	VL53L0X_RangingMeasurementData_t datar;
 	VL53L0X_GetRangingMeasurementData(&sensor_r, &datar);
-	return datar.RangeMilliMeter;
+	return int((datar.RangeMilliMeter - 11.1)/1.13);
 //	return reading_to_mV(analogRead(ADC_CHANNEL_14));
 //	return int(
 //			(129600.0
@@ -126,7 +126,7 @@ int get_right_distance() {
 }
 
 int get_front_distance() {
-	return analogRead(ADC_CHANNEL_18);
+//	return analogRead(ADC_CHANNEL_18);
 	return int(
 			(49560.0 / (float(reading_to_mV(analogRead(ADC_CHANNEL_18))) - 58.0)));
 }

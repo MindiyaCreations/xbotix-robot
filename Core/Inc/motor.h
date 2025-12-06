@@ -19,6 +19,9 @@ void turn_right_45(int isMoveForward);
 void turn_left_90(int isMoveForward);
 void turn_right_90(int isMoveForward);
 
+void turn_left_90_wall(int isMoveForward);
+void turn_right_90_wall(int isMoveForward);
+
 void turn_left_180(int isMoveForward);
 void turn_right_180(int isMoveForward);
 void stop_motors();

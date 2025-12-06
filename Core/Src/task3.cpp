@@ -10,24 +10,31 @@
 #include "oled.h"
 #include "ssd1306.h"
 #include "ssd1306_fonts.h"
+#include "gyro.h"
 #include <cstdio>
+#include <math.h>
 
 using namespace std;
 
 extern int task_3_green_cnt;
 extern int task_3_ball_order[5]; // 0 - Green | 1 - Red
 
-#define open_distance 190
+#define open_distance 180
 
 static int state = 0;
 static int collected = 0;
 static int print_state = -1;
 
-static int prev_error = 0;
-static float Kp = 0.1;
+#define LEFT_SENSOR_OFFSET  0
+#define RIGHT_SENSOR_OFFSET 0
+
+#define MAX_ANGLE_CORRECTION 30.0f
+
+extern float Gz;
+static float Kp = 9;
+static float Kp_angle = 0;
 static float Kd = 0;
 static int error = 0;
-
 static int motor_l = 0, motor_r = 0;
 
 inline float constrain(float s, float a, float b) {
@@ -106,11 +113,18 @@ void change_wall(int isKp, float dir) {
 	case 1:
 		Kd += dir;
 		break;
+	case 2:
+		Kp_angle += dir;
+		break;
 	}
 }
 
 float get_Kp_wall() {
 	return Kp;
+}
+
+float get_Kp_angle_wall() {
+	return Kp_angle;
 }
 
 float get_Kd_wall() {
@@ -130,14 +144,36 @@ int get_r_wall_following() {
 }
 
 void wall_follow_move(int left, int right) {
-	if (left < open_distance)
-		error += left - 85;
+//	gyro_read();
+//	float current_angle = get_rotation(0);
 
-	if (right < open_distance)
-		error -= right - 85;
+	float current_angle = 0;
+	float distance_error = 0;
+	float angle_correction = 0;
 
-	error = (error * Kp) + ((error - prev_error) * Kd);
-	prev_error = error;
+	float angle_rad = current_angle * (3.14159f / 180.0f);
+
+	float left_perp = (left + LEFT_SENSOR_OFFSET) * cosf(angle_rad);
+	float right_perp = (right + RIGHT_SENSOR_OFFSET) * cosf(angle_rad);
+
+	if (left_perp < open_distance && right_perp >= open_distance) {
+		distance_error = (left_perp - 63);
+	} else if (right_perp < open_distance && left_perp >= open_distance) {
+		distance_error = -(right_perp - 70);
+	} else if (left_perp < open_distance && right_perp < open_distance) {
+		distance_error = (left_perp - right_perp);
+	} else {
+		distance_error = 0;
+	}
+
+//    if (fabsf(current_angle) > MAX_ANGLE_CORRECTION) {
+//        distance_error = 0;
+//        angle_correction = current_angle * Kp_angle;
+//    }
+
+	float rotation_dampener = Gz * Kd;
+
+	error = (distance_error * Kp) - rotation_dampener - angle_correction;
 
 	motor_l = constrain(MOTOR_L_NORMAL - error, MOTOR_L_MIN, MOTOR_L_MAX);
 	motor_r = constrain(MOTOR_R_NORMAL + error, MOTOR_R_MIN, MOTOR_R_MAX);
@@ -153,27 +189,28 @@ void task3() {
 		int right = get_right_distance();
 		int front = get_front_distance();
 
-		if (state == 0 && front < 10) {
-			turn_right_90(0);
+//		if (state == 0 && front < 10) {
+		if (state == 0 && right > open_distance) {
+			turn_right_90_wall(1);
 			state = 1;
 			continue;
 		}
 
 		if (state == 1) {
 			if (right > open_distance) {
-				turn_right_90(1);
+				turn_right_90_wall(1);
 				state = 2;
 				continue;
 			} else if (left > open_distance) {
-				turn_left_90(1);
+				turn_left_90_wall(1);
 				state = 3;
 				continue;
 			}
 		}
 
-		if ((state == 2 || state == 3) && front < 10) {
+		if ((state == 2 || state == 3) && front < 60) {
 			stop_motors();
-			task3_get_ball(1);
+			task3_get_ball(0);
 			if (collected < 5) {
 				task3_release_ball(0);
 			}
@@ -187,9 +224,9 @@ void task3() {
 		if ((state == 4 || state == 5)
 				&& (right > open_distance && left > open_distance)) {
 			if (state == 4) {
-				turn_right_90(1);
+				turn_right_90_wall(1);
 			} else {
-				turn_left_90(1);
+				turn_left_90_wall(1);
 			}
 			state = 0;
 			collected += 1;
@@ -197,8 +234,9 @@ void task3() {
 		}
 
 		if (collected == 5) {
-			if (state == 0 && front < 10) {
-				turn_right_90(0);
+//			if (state == 0 && front < 10) {
+			if (state == 0 && right > open_distance) {
+				turn_right_90_wall(0);
 				state = 1;
 				continue;
 			}

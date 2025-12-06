@@ -267,7 +267,7 @@ void print_tuning(float Kp, float Kd, int isKp, int sensor_reading, int error) {
 	ssd1306_UpdateScreen();
 }
 
-void print_tuning_wall(float Kp, float Kd, int isKp, int left, int right,
+void print_tuning_wall(float Kp, float Kd, float Kp_angle, int isKp, int left, int right,
 		int error, int left_speed, int right_speed) {
 	ssd1306_Fill(Black);
 	char msg_buffer[20];
@@ -276,21 +276,22 @@ void print_tuning_wall(float Kp, float Kd, int isKp, int left, int right,
 	ssd1306_WriteString(msg_buffer, Font_6x8, White);
 
 	ssd1306_SetCursor(2, 10);
-	snprintf(msg_buffer, 20, (isKp ? "Kp %d.%d" : "o Kp %d.%d"), int(Kp),
+	snprintf(msg_buffer, 20, ((isKp == 0) ? "o Kp %d.%d" : "Kp %d.%d"), int(Kp),
 			int(int(Kp * 10) % 10));
 	ssd1306_WriteString(msg_buffer, Font_6x8, White);
 
 	ssd1306_SetCursor(2, 20);
-	snprintf(msg_buffer, 20, ((isKp == 0) ? "Kd %d.%d" : "o Kd %d.%d"), int(Kd),
+	snprintf(msg_buffer, 20, ((isKp == 1) ? "o Kd %d.%d" : "Kd %d.%d"), int(Kd),
 			int(int(Kd * 10) % 10));
 	ssd1306_WriteString(msg_buffer, Font_6x8, White);
 
 	ssd1306_SetCursor(2, 30);
-	snprintf(msg_buffer, 20, "L = %d | R = %d", left, right);
+	snprintf(msg_buffer, 20, ((isKp == 2) ? "o KpA %d.%d" : "KpA %d.%d"), int(Kp_angle),
+			int(int(Kp_angle * 10) % 10));
 	ssd1306_WriteString(msg_buffer, Font_6x8, White);
 
 	ssd1306_SetCursor(2, 40);
-	snprintf(msg_buffer, 20, "Error = %d", error);
+	snprintf(msg_buffer, 20, "L %d | R %d | E %d", left, right, error);
 	ssd1306_WriteString(msg_buffer, Font_6x8, White);
 
 	ssd1306_SetCursor(2, 50);

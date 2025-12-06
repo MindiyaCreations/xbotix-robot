@@ -171,7 +171,7 @@ int main(void) {
 	TIM3->CCR2 = angle_pwm(200);
 	TIM3->CCR3 = angle_pwm(80);
 //	TIM3->CCR4 = angle_pwm();
-	TIM4->CCR1 = angle_pwm(28);
+	TIM4->CCR1 = angle_pwm(180);
 	TIM4->CCR2 = angle_pwm(148);
 
 	//OLED Init
@@ -189,7 +189,7 @@ int main(void) {
 	/* Infinite loop */
 	/* USER CODE BEGIN WHILE */
 
-	int page = 24, type = 0, isKp = 1, tower_color = 0;
+	int page = 3, type = 0, isKp = 1, tower_color = 0;
 	float z_rotation = 0.0;
 	int z_rotation_init = 1;
 	print_page(page);
@@ -394,26 +394,27 @@ int main(void) {
 				break;
 			case 21: // WALL FOLLOWING
 				isKp = 1;
-				print_tuning_wall(get_Kp_wall(), get_Kd_wall(), isKp, -1, -1,
+				z_rotation = get_rotation(1);
+				print_tuning_wall(get_Kp_wall(), get_Kd_wall(), get_Kp_angle_wall(), isKp, -1, -1,
 						get_error_wall(), 0, 0);
 				while (get_button(2) == 0 || get_button(3) == 0) {
 					int left = get_left_distance();
 					int right = get_right_distance();
 					wall_follow_move(left, right);
 
-					if (get_button(1)) {
-						isKp = (isKp + 1) % 2;
-					}
-					if (get_button(2)) {
-						change_wall(isKp, 0.1);
-					}
-					if (get_button(3)) {
-						change_wall(isKp, -0.1);
-					}
-
-					print_tuning_wall(get_Kp_wall(), get_Kd_wall(), isKp, left,
-							right, get_error_wall(), get_l_wall_following(),
-							get_r_wall_following());
+//					if (get_button(1)) {
+//						isKp = (isKp + 1) % 3;
+//					}
+//					if (get_button(3)) {
+//						change_wall(isKp, 0.1);
+//					}
+//					if (get_button(2)) {
+//						change_wall(isKp, -0.1);
+//					}
+//
+//					print_tuning_wall(get_Kp_wall(), get_Kd_wall(), get_Kp_angle_wall(), isKp, left,
+//							right, get_error_wall(), get_l_wall_following(),
+//							get_r_wall_following());
 				}
 				print_page(page);
 				break;

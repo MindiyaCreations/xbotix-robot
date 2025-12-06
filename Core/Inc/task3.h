@@ -5,6 +5,7 @@ void task3();
 void wall_follow_move(int left, int right);
 void change_wall(int isKp, float dir);
 float get_Kp_wall();
+float get_Kp_angle_wall();
 float get_Kd_wall();
 int get_error_wall();
 

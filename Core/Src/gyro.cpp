@@ -50,13 +50,13 @@ void gyro_init() {
 	while (!get_button(1))
 		;
 
-	float temp_sum = 0;
-	for (int i = 0; i < 200; i++) {
-		gyro_read();
-		temp_sum += Gz;
-		HAL_Delay(10);
-	}
-	Gz_offset = temp_sum / 200.0;
+//	float temp_sum = 0;
+//	for (int i = 0; i < 200; i++) {
+//		gyro_read();
+//		temp_sum += Gz;
+//		HAL_Delay(10);
+//	}
+//	Gz_offset = temp_sum / 200.0;
 	buzzer(1);
 }
 
@@ -86,6 +86,8 @@ void gyro_read() {
 	Gx = Gyro_X_RAW / 131.0;
 	Gy = Gyro_Y_RAW / 131.0;
 	Gz = Gyro_Z_RAW / 131.0;
+
+	Gz -= Gz_offset;
 }
 
 float get_rotation(int init){
