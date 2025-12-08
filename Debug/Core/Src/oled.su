@@ -1,10 +1,11 @@
 ../Core/Src/oled.cpp:9:6:void print_sensor()	72	static
 ../Core/Src/oled.cpp:46:6:void print_align(int, int, int)	56	static
 ../Core/Src/oled.cpp:63:6:void print_gyro(float, float, float, float, float, float, float)	104	static
-../Core/Src/oled.cpp:82:6:void print_gyro_raw(int, int, int, int, int, int, float)	80	static
-../Core/Src/oled.cpp:101:6:void print_page(int)	48	static
-../Core/Src/oled.cpp:196:6:void motor_test_page(int)	56	static
-../Core/Src/oled.cpp:242:6:void print_tuning(float, float, int, int, int)	72	static
-../Core/Src/oled.cpp:270:6:void print_tuning_wall(float, float, float, int, int, int, int, int, int)	80	static
-../Core/Src/oled.cpp:304:6:void print_tower_data(int, int)	48	static
-../Core/Src/oled.cpp:318:6:void print_color_data(int, int)	48	static
+../Core/Src/oled.cpp:83:6:void print_gyro_raw(int, int, int, int, int, int, float)	80	static
+../Core/Src/oled.cpp:103:6:void print_page(int)	48	static
+../Core/Src/oled.cpp:201:6:void motor_test_page(int)	56	static
+../Core/Src/oled.cpp:247:6:void print_tuning(float, float, int, int, int)	72	static
+../Core/Src/oled.cpp:275:6:void print_tuning_wall(float, float, float, int, int, int, int, int, int)	80	static
+../Core/Src/oled.cpp:309:6:void print_tower_data(int, int)	48	static
+../Core/Src/oled.cpp:323:6:void print_servo_test(int, int)	48	static
+../Core/Src/oled.cpp:356:6:void print_color_data(int, int)	48	static

@@ -60,7 +60,8 @@ void print_align(int dis, int delta, int error) {
 	ssd1306_UpdateScreen();
 }
 
-void print_gyro(float Ax, float Ay, float Az, float Gx, float Gy, float Gz, float z_rotation) {
+void print_gyro(float Ax, float Ay, float Az, float Gx, float Gy, float Gz,
+		float z_rotation) {
 	ssd1306_Fill(Black);
 	char msg_buffer[40];
 
@@ -79,7 +80,8 @@ void print_gyro(float Ax, float Ay, float Az, float Gx, float Gy, float Gz, floa
 	ssd1306_UpdateScreen();
 }
 
-void print_gyro_raw(int Ax, int Ay, int Az, int Gx, int Gy, int Gz, float z_rotation) {
+void print_gyro_raw(int Ax, int Ay, int Az, int Gx, int Gy, int Gz,
+		float z_rotation) {
 	ssd1306_Fill(Black);
 	char msg_buffer[40];
 
@@ -178,6 +180,9 @@ void print_page(int page) {
 	case 24:
 		snprintf(msg_buffer, 20, "MPU 6050");
 		break;
+	case 25:
+		snprintf(msg_buffer, 20, "Arm test");
+		break;
 	}
 
 	ssd1306_WriteString(msg_buffer, Font_6x8, White);
@@ -267,8 +272,8 @@ void print_tuning(float Kp, float Kd, int isKp, int sensor_reading, int error) {
 	ssd1306_UpdateScreen();
 }
 
-void print_tuning_wall(float Kp, float Kd, float Kp_angle, int isKp, int left, int right,
-		int error, int left_speed, int right_speed) {
+void print_tuning_wall(float Kp, float Kd, float Kp_angle, int isKp, int left,
+		int right, int error, int left_speed, int right_speed) {
 	ssd1306_Fill(Black);
 	char msg_buffer[20];
 	ssd1306_SetCursor(2, 0);
@@ -286,12 +291,12 @@ void print_tuning_wall(float Kp, float Kd, float Kp_angle, int isKp, int left, i
 	ssd1306_WriteString(msg_buffer, Font_6x8, White);
 
 	ssd1306_SetCursor(2, 30);
-	snprintf(msg_buffer, 20, ((isKp == 2) ? "o KpA %d.%d" : "KpA %d.%d"), int(Kp_angle),
-			int(int(Kp_angle * 10) % 10));
+	snprintf(msg_buffer, 20, ((isKp == 2) ? "o KpA %d.%d" : "KpA %d.%d"),
+			int(Kp_angle), int(int(Kp_angle * 10) % 10));
 	ssd1306_WriteString(msg_buffer, Font_6x8, White);
 
 	ssd1306_SetCursor(2, 40);
-	snprintf(msg_buffer, 20, "L %d | R %d | E %d", left, right, error);
+	snprintf(msg_buffer, 20, "%d %d %d", left, right, error);
 	ssd1306_WriteString(msg_buffer, Font_6x8, White);
 
 	ssd1306_SetCursor(2, 50);
@@ -310,6 +315,39 @@ void print_tower_data(int red, int green) {
 
 	ssd1306_SetCursor(2, 10);
 	snprintf(msg_buffer, 20, "R:%d | G:%d", red, green);
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_UpdateScreen();
+}
+
+void print_servo_test(int id, int val) {
+	ssd1306_Fill(Black);
+	char msg_buffer[20];
+	ssd1306_SetCursor(2, 0);
+	switch (id) {
+	case 0:
+		snprintf(msg_buffer, 20, "GRIPPER");
+		break;
+	case 1:
+		snprintf(msg_buffer, 20, "ARM");
+		break;
+	case 2:
+		snprintf(msg_buffer, 20, "BOX LOCK");
+		break;
+	case 3:
+		snprintf(msg_buffer, 20, "BALL FEEDER");
+		break;
+	case 4:
+		snprintf(msg_buffer, 20, "BAT HOLDER");
+		break;
+	case 5:
+		snprintf(msg_buffer, 20, "ESC");
+		break;
+	}
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 10);
+	snprintf(msg_buffer, 20, "val:%d", val);
 	ssd1306_WriteString(msg_buffer, Font_6x8, White);
 
 	ssd1306_UpdateScreen();

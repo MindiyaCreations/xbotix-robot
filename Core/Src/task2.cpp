@@ -77,9 +77,9 @@ void task2_get_color() {
 	} else {
 		tower_led(3);
 		buzzer(3);
-		move_backward_slow(800); //Avoid the arm hitting the tower
-		arm(20);
-		move_forward_slow(570); //Press the tower
+		move_backward_slow(600); //Avoid the arm hitting the tower
+		arm(10);
+		move_forward_slow(600); //Press the tower
 		HAL_Delay(1000);
 		color = task2_calc_color();
 		if (color == 1) {
@@ -89,7 +89,7 @@ void task2_get_color() {
 			task_2_arr[collected] = 1;
 			tower_led(2);
 		}
-		move_backward_slow(800);
+		move_backward_slow(600);
 		arm(0);
 	}
 	tower_led(0);

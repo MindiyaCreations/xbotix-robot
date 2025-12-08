@@ -3,6 +3,8 @@
 #include "motor_speeds.h"
 #include <algorithm>
 #include "motor.h"
+#include "sensor.h"
+#include "task3.h"
 
 using namespace std;
 
@@ -117,6 +119,23 @@ void move_forward(int encoder_cnts) {
 	stop_motors();
 }
 
+void move_forward_wall(int encoder_cnts) {
+	int initialLeftPos = encoder(true);
+	int initialRightPos = encoder(false);
+
+	int totalCountLeft = encoder_cnts;
+	int totalCountRight = encoder_cnts;
+
+	while (abs(encoder(true) - initialLeftPos) < totalCountLeft
+			&& abs(encoder(false) - initialRightPos) < totalCountRight) {
+		int left = get_left_distance();
+		int right = get_right_distance();
+		wall_follow_move(left, right);
+//		run(MOTOR_L_NORMAL, MOTOR_R_NORMAL);
+	}
+	stop_motors();
+}
+
 void move_forward_no_stop(int encoder_cnts) {
 	int initialLeftPos = encoder(true);
 	int initialRightPos = encoder(false);
@@ -222,22 +241,30 @@ void turn_right_180(int isMoveForward) {
 
 void turn_left_90_wall(int isMoveForward) {
 	if (isMoveForward) {
-		move_forward(FORWARD_90_WALL_ENCODER_COUNT);
+		move_forward_wall(FORWARD_90_WALL_ENCODER_COUNT);
+		buzzer(1);
 		HAL_Delay(500);
 	}
 	turn_left_encoder(LEFT_L_90_ENCODER_COUNT, LEFT_R_90_ENCODER_COUNT);
+	HAL_Delay(500);
 	if (isMoveForward) {
-		move_forward_no_stop(FORWARD_90_WALL_AFTER_ENCODER_COUNT);
+		move_forward_wall(FORWARD_90_WALL_AFTER_ENCODER_COUNT);
+		buzzer(1);
+		HAL_Delay(500);
 	}
 }
 
 void turn_right_90_wall(int isMoveForward) {
 	if (isMoveForward) {
-		move_forward(FORWARD_90_WALL_ENCODER_COUNT);
+		move_forward_wall(FORWARD_90_WALL_ENCODER_COUNT);
+		buzzer(1);
 		HAL_Delay(500);
 	}
 	turn_right_encoder(RIGHT_L_90_ENCODER_COUNT, RIGHT_R_90_ENCODER_COUNT);
+	HAL_Delay(500);
 	if (isMoveForward) {
-		move_forward_no_stop(FORWARD_90_WALL_AFTER_ENCODER_COUNT);
+		move_forward_wall(FORWARD_90_WALL_AFTER_ENCODER_COUNT);
+		buzzer(1);
+		HAL_Delay(500);
 	}
 }

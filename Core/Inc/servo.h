@@ -17,4 +17,9 @@ void servo(int mode);
 void battery_holder(int mode);
 int angle_pwm(int angle);
 
+void servo_test(int id,int angle);
+int servo_test_get_cur(int id);
+int servo_test_get_min_max(int id, int isMax);
+void esc_test(int speed);
+
 #endif

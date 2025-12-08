@@ -11,6 +11,7 @@
 #include "ssd1306.h"
 #include "ssd1306_fonts.h"
 #include "gyro.h"
+#include "task_helper.h"
 #include <cstdio>
 #include <math.h>
 
@@ -19,7 +20,8 @@ using namespace std;
 extern int task_3_green_cnt;
 extern int task_3_ball_order[5]; // 0 - Green | 1 - Red
 
-#define open_distance 180
+#define open_distance 130
+#define open_lane 180
 
 static int state = 0;
 static int collected = 0;
@@ -31,7 +33,7 @@ static int print_state = -1;
 #define MAX_ANGLE_CORRECTION 30.0f
 
 extern float Gz;
-static float Kp = 9;
+static float Kp = 11;
 static float Kp_angle = 0;
 static float Kd = 0;
 static int error = 0;
@@ -43,7 +45,7 @@ inline float constrain(float s, float a, float b) {
 
 void task3_get_ball(int debug) {
 	// Get to initial position
-	box_lock(1);
+	box_lock(0);
 	arm(0);
 	gripper(0);
 	while (debug && !get_button(1))
@@ -51,12 +53,19 @@ void task3_get_ball(int debug) {
 
 	// Get the arm to the picking position
 	arm(30);
+	gripper(30);
+
+	// Move forward
+	move_forward_slow(200);
+
 	// Get the ball
-	gripper(20);
+	gripper(31);
+
 
 	// Get the arm to the color sensing position
 	arm(31);
-	box_lock(0);
+	HAL_Delay(500);
+	box_lock(20);
 	while (debug && !get_button(1))
 		;
 
@@ -78,7 +87,11 @@ void task3_get_ball(int debug) {
 
 void task3_release_ball(int debug) {
 	// Remove the color sensor
-	box_lock(1);
+	box_lock(0);
+
+	// Open the gripper
+	gripper(32);
+	HAL_Delay(500);
 
 	// Get the arm to the initial position
 	gripper(0);
@@ -90,18 +103,19 @@ void task3_oled_init() {
 	char msg_buffer[20];
 	ssd1306_SetCursor(2, 0);
 	snprintf(msg_buffer, 20, "Task 3");
-	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+	ssd1306_WriteString(msg_buffer, Font_11x18, White);
 	ssd1306_UpdateScreen();
 }
 
 void task3_oled_state() {
-	if (state == print_state)
-		return;
-	print_state = state;
+//	if (state == print_state)
+//		return;
+//	print_state = state;
+	ssd1306_Fill(Black);
 	char msg_buffer[20];
 	ssd1306_SetCursor(2, 10);
 	snprintf(msg_buffer, 20, "%d", state);
-	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+	ssd1306_WriteString(msg_buffer, Font_11x18, White);
 	ssd1306_UpdateScreen();
 }
 
@@ -156,14 +170,18 @@ void wall_follow_move(int left, int right) {
 	float left_perp = (left + LEFT_SENSOR_OFFSET) * cosf(angle_rad);
 	float right_perp = (right + RIGHT_SENSOR_OFFSET) * cosf(angle_rad);
 
-	if (left_perp < open_distance && right_perp >= open_distance) {
-		distance_error = (left_perp - 63);
-	} else if (right_perp < open_distance && left_perp >= open_distance) {
-		distance_error = -(right_perp - 70);
+	if (left_perp < open_distance && right_perp >= open_distance && (state != 2 && state != 3)) {
+		distance_error = (left_perp - 65);
+		tower_led(1);
+	} else if (right_perp < open_distance && left_perp >= open_distance && (state != 2 && state != 3)) {
+		distance_error = -(right_perp - 65);
+		tower_led(3);
 	} else if (left_perp < open_distance && right_perp < open_distance) {
 		distance_error = (left_perp - right_perp);
+		tower_led(2);
 	} else {
 		distance_error = 0;
+		tower_led(0);
 	}
 
 //    if (fabsf(current_angle) > MAX_ANGLE_CORRECTION) {
@@ -184,31 +202,44 @@ void wall_follow_move(int left, int right) {
 void task3() {
 	task3_oled_init();
 	buzzer(3);
+	int left = get_left_distance(), right = get_right_distance();
+	float alpha = 0.7;
+//	int temp = get_rotation(1);
 	while (true) {
-		int left = get_left_distance();
-		int right = get_right_distance();
+		left = (alpha*get_left_distance()) + ((1-alpha) * left);
+		right = (alpha*get_right_distance()) + ((1-alpha) * right);
 		int front = get_front_distance();
+		task3_oled_state();
 
 //		if (state == 0 && front < 10) {
-		if (state == 0 && right > open_distance) {
-			turn_right_90_wall(1);
+		if (state == 0 && (right > open_lane || left > open_lane)) {
+			if (right > open_lane) {
+				turn_right_90_wall(1);
+			}
+			if (left > open_lane) {
+				turn_left_90_wall(1);
+			}
 			state = 1;
+//			temp = get_rotation(1);
 			continue;
 		}
 
 		if (state == 1) {
-			if (right > open_distance) {
+//			temp = get_rotation(1);
+			if (right > open_lane) {
 				turn_right_90_wall(1);
 				state = 2;
 				continue;
-			} else if (left > open_distance) {
+			}
+			if (left > open_lane) {
 				turn_left_90_wall(1);
 				state = 3;
 				continue;
 			}
 		}
 
-		if ((state == 2 || state == 3) && front < 60) {
+		if ((state == 2 || state == 3) && front < 80) {
+			front_align_object(80, 5, 1);
 			stop_motors();
 			task3_get_ball(0);
 			if (collected < 5) {
@@ -217,27 +248,30 @@ void task3() {
 
 			move_backward(200); //Avoid hitting the ball holder when taking a u turn
 			turn_left_180(0);
+//			temp = get_rotation(1);
 			state += 2;
 			continue;
 		}
 
 		if ((state == 4 || state == 5)
-				&& (right > open_distance && left > open_distance)) {
+				&& (right > open_lane && left > open_lane)) {
 			if (state == 4) {
 				turn_right_90_wall(1);
 			} else {
 				turn_left_90_wall(1);
 			}
-			state = 0;
+			state = 1;
 			collected += 1;
+//			temp = get_rotation(1);
 			continue;
 		}
 
 		if (collected == 5) {
 //			if (state == 0 && front < 10) {
-			if (state == 0 && right > open_distance) {
+			if (state == 0 && right > open_lane) {
 				turn_right_90_wall(0);
 				state = 1;
+//				temp = get_rotation(1);
 				continue;
 			}
 			if (state == 1) {
@@ -249,7 +283,6 @@ void task3() {
 		}
 
 		wall_follow_move(left, right);
-		task3_oled_state();
 	}
 	stop_motors();
 }

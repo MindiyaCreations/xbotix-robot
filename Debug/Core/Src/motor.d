@@ -34,7 +34,8 @@ Core/Src/motor.o: ../Core/Src/motor.cpp ../Core/Inc/IO.h \
  ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_tim_ex.h \
  ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart.h \
  ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart_ex.h \
- ../Core/Inc/motor_speeds.h ../Core/Inc/motor.h
+ ../Core/Inc/motor_speeds.h ../Core/Inc/motor.h ../Core/Inc/sensor.h \
+ ../Core/Inc/task3.h
 ../Core/Inc/IO.h:
 ../Core/Inc/main.h:
 ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal.h:
@@ -74,3 +75,5 @@ Core/Src/motor.o: ../Core/Src/motor.cpp ../Core/Inc/IO.h \
 ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart_ex.h:
 ../Core/Inc/motor_speeds.h:
 ../Core/Inc/motor.h:
+../Core/Inc/sensor.h:
+../Core/Inc/task3.h:

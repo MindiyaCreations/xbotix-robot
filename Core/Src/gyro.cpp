@@ -46,10 +46,10 @@ void gyro_init() {
 				1000);
 	}
 
-	buzzer(1);
-	while (!get_button(1))
-		;
-
+//	buzzer(1);
+//	while (!get_button(1))
+//		;
+//
 //	float temp_sum = 0;
 //	for (int i = 0; i < 200; i++) {
 //		gyro_read();
@@ -57,7 +57,7 @@ void gyro_init() {
 //		HAL_Delay(10);
 //	}
 //	Gz_offset = temp_sum / 200.0;
-	buzzer(1);
+//	buzzer(1);
 }
 
 void accel_read() {

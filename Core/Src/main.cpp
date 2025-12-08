@@ -167,8 +167,8 @@ int main(void) {
 	HAL_TIM_PWM_Start(&htim4, TIM_CHANNEL_1); //BALL FEEDER
 	HAL_TIM_PWM_Start(&htim4, TIM_CHANNEL_2); //EXTRA
 
-	TIM3->CCR1 = angle_pwm(220);
-	TIM3->CCR2 = angle_pwm(200);
+	TIM3->CCR1 = angle_pwm(300);
+	TIM3->CCR2 = angle_pwm(80);
 	TIM3->CCR3 = angle_pwm(80);
 //	TIM3->CCR4 = angle_pwm();
 	TIM4->CCR1 = angle_pwm(180);
@@ -189,7 +189,8 @@ int main(void) {
 	/* Infinite loop */
 	/* USER CODE BEGIN WHILE */
 
-	int page = 3, type = 0, isKp = 1, tower_color = 0;
+	int page = 3, type = 0, isKp = 1, tower_color = 0, servo_id = 0,
+			servo_test_val = 300;
 	float z_rotation = 0.0;
 	int z_rotation_init = 1;
 	print_page(page);
@@ -197,7 +198,7 @@ int main(void) {
 	while (1) {
 		if (get_button(2)) { //Blue
 			page += 1;
-			page %= 25;
+			page %= 26;
 			print_page(page);
 			while (get_button(2))
 				;
@@ -348,25 +349,28 @@ int main(void) {
 				task4_ball_shoot();
 				break;
 			case 17: // GET BOX
-				front_align_object(25, 1, 0);
+				front_align_object(80, 5, 1);
 				stop_motors();
-				task1_get_box(1);
-				task1_get_box_color(1);
-				task1_unload_box_lock(1);
-				task1_unload_box(1);
+				task1_get_box(0);
+				task1_get_box_color(0);
+				task1_unload_box_lock(0);
+				task1_unload_box(0);
 				print_page(page);
 				break;
 			case 18: // GET BALL
-				front_align_object(25, 1, 0);
-				task3_get_ball(1);
-				task3_release_ball(1);
+				front_align_object(80, 5, 1);
+				task3_get_ball(0);
+				task3_release_ball(0);
 				print_page(page);
 				break;
 			case 19: // GET BATTERY
-				front_align_object(25, 1, 0);
-				task5_check_battery(1);
-				task5_get_battery(1);
-				task5_release_battery(1);
+				front_align_object(90, 5, 1);
+				task5_check_battery(0);
+				task5_get_battery(0);
+				while (!get_button(1))
+					;
+				front_align_object(20, 5, 1);
+				task5_release_battery(0);
 				print_page(page);
 				break;
 			case 20: // LINE FOLLOWING
@@ -395,26 +399,27 @@ int main(void) {
 			case 21: // WALL FOLLOWING
 				isKp = 1;
 				z_rotation = get_rotation(1);
-				print_tuning_wall(get_Kp_wall(), get_Kd_wall(), get_Kp_angle_wall(), isKp, -1, -1,
-						get_error_wall(), 0, 0);
+				print_tuning_wall(get_Kp_wall(), get_Kd_wall(),
+						get_Kp_angle_wall(), isKp, -1, -1, get_error_wall(), 0,
+						0);
 				while (get_button(2) == 0 || get_button(3) == 0) {
 					int left = get_left_distance();
 					int right = get_right_distance();
 					wall_follow_move(left, right);
 
-//					if (get_button(1)) {
-//						isKp = (isKp + 1) % 3;
-//					}
-//					if (get_button(3)) {
-//						change_wall(isKp, 0.1);
-//					}
-//					if (get_button(2)) {
-//						change_wall(isKp, -0.1);
-//					}
-//
-//					print_tuning_wall(get_Kp_wall(), get_Kd_wall(), get_Kp_angle_wall(), isKp, left,
-//							right, get_error_wall(), get_l_wall_following(),
-//							get_r_wall_following());
+					if (get_button(1)) {
+						isKp = (isKp + 1) % 3;
+					}
+					if (get_button(3)) {
+						change_wall(isKp, 0.1);
+					}
+					if (get_button(2)) {
+						change_wall(isKp, -0.1);
+					}
+
+					print_tuning_wall(get_Kp_wall(), get_Kd_wall(), get_Kp_angle_wall(), isKp, left,
+							right, get_error_wall(), get_l_wall_following(),
+							get_r_wall_following());
 				}
 				print_page(page);
 				break;
@@ -431,13 +436,13 @@ int main(void) {
 				battery_holder(3);
 				break;
 			case 23: // TOWER COLOR
-				front_align_object(550, 5, 0);
+				front_align_object(40, 5, 0);
 				task2_get_color();
 				print_page(page);
 				break;
 			case 24: // GYRO
 				while (!get_button(2)) {
-					if(z_rotation_init == 1){
+					if (z_rotation_init == 1) {
 						z_rotation = get_rotation(1);
 						z_rotation_init = 0;
 						continue;
@@ -445,9 +450,40 @@ int main(void) {
 					accel_read();
 					gyro_read();
 					z_rotation = get_rotation(0);
-					print_gyro(Ax, Ay, Az, Gx, Gy, Gz,z_rotation);
+					print_gyro(Ax, Ay, Az, Gx, Gy, Gz, z_rotation);
 //					print_gyro_raw(Accel_X_RAW, Accel_Y_RAW, Accel_Z_RAW, Gyro_X_RAW, Gyro_Y_RAW, Gyro_Z_RAW,z_rotation);
 				}
+				break;
+			case 25: // Arm test
+				servo_test_val = servo_test_get_cur(servo_id);
+				while (true) {
+					print_servo_test(servo_id, servo_test_val);
+					if (servo_id == 5) {
+						if (get_button(4)) {
+							esc_test(servo_test_val);
+							while (get_button(4)) {
+							}
+						}
+					}else{
+						servo_test(servo_id, servo_test_val);
+					}
+
+					if (get_button(1)) {
+						servo_id = (servo_id + 1) % 6;
+						servo_test_val = servo_test_get_cur(servo_id);
+					}
+
+					if (get_button(2)) {
+						servo_test_val = min(servo_test_val + 1,
+								servo_test_get_min_max(servo_id, 1));
+					}
+					if (get_button(3)) {
+						servo_test_val = max(servo_test_val - 1,
+								servo_test_get_min_max(servo_id, 0));
+					}
+
+				}
+				print_page(page);
 				break;
 			}
 			buzzer(3);
@@ -568,7 +604,7 @@ static void MX_ADC1_Init(void) {
 	 */
 	sConfig.Channel = ADC_CHANNEL_3;
 	sConfig.Rank = ADC_REGULAR_RANK_1;
-	sConfig.SamplingTime = ADC_SAMPLETIME_1CYCLE_5;
+	sConfig.SamplingTime = ADC_SAMPLETIME_387CYCLES_5;
 	sConfig.SingleDiff = ADC_SINGLE_ENDED;
 	sConfig.OffsetNumber = ADC_OFFSET_NONE;
 	sConfig.Offset = 0;
@@ -1087,6 +1123,9 @@ static void MX_GPIO_Init(void) {
 	__HAL_RCC_GPIOB_CLK_ENABLE();
 
 	/*Configure GPIO pin Output Level */
+	HAL_GPIO_WritePin(GPIOA, GPIO_PIN_3, GPIO_PIN_RESET);
+
+	/*Configure GPIO pin Output Level */
 	HAL_GPIO_WritePin(GPIOE, GPIO_PIN_10 | GPIO_PIN_12, GPIO_PIN_RESET);
 
 	/*Configure GPIO pin Output Level */
@@ -1100,6 +1139,13 @@ static void MX_GPIO_Init(void) {
 	GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
 	GPIO_InitStruct.Pull = GPIO_NOPULL;
 	HAL_GPIO_Init(GPIOE, &GPIO_InitStruct);
+
+	/*Configure GPIO pin : PA3 */
+	GPIO_InitStruct.Pin = GPIO_PIN_3;
+	GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+	GPIO_InitStruct.Pull = GPIO_NOPULL;
+	GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+	HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
 	/*Configure GPIO pins : PE10 PE12 */
 	GPIO_InitStruct.Pin = GPIO_PIN_10 | GPIO_PIN_12;

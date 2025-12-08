@@ -12,6 +12,6 @@ void print_color_data(int a, int b);
 void print_align(int dis, int delta, int error);
 void print_gyro(float Ax, float Ay, float Az, float Gx, float Gy, float Gz, float z_rotation);
 void print_gyro_raw(int Ax, int Ay, int Az, int Gx, int Gy, int Gz, float z_rotation);
-
+void print_servo_test(int id, int val);
 
 #endif

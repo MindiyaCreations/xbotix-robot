@@ -39,28 +39,19 @@ void task1_oled_state() {
 void task1_get_box(int debug) {
 	// Get to initial position
 	arm(0);
-	box_lock(1);
+	box_lock(0);
 	gripper(0);
-	battery_holder(3);
-	while (debug && !get_button(1))
-		;
-
-	//Get the arm to the position to adjust the battery lock
-	arm(13);
-	battery_holder(2);
+	battery_holder(0);
 	while (debug && !get_button(1))
 		;
 
 	//Get to the box gripping point and grip the box
-	arm(10);
-	move_forward(200);
-	gripper(10);
-
-	//Get the arm to the position to adjust the battery lock
-	arm(13);
-	battery_holder(3);
-	while (debug && !get_button(1))
-		;
+	arm(20);
+	HAL_Delay(500);
+	move_forward_slow(400);
+	HAL_Delay(500);
+	gripper(20);
+	HAL_Delay(500);
 
 	//Get arm to the resting position
 	arm(0);
@@ -68,12 +59,15 @@ void task1_get_box(int debug) {
 
 void task1_get_box_color(int debug) {
 	//Set the box to the color sensor
-	arm(11);
+	arm(21);
+	HAL_Delay(500);
 
 	//Set arm to the resting position and lock the box
-	gripper(0);
-	arm(0);
-	box_lock(0);
+	gripper(21);
+	HAL_Delay(500);
+	arm(22);
+	HAL_Delay(500);
+	box_lock(10);
 
 	while (debug && !get_button(1))
 		;
@@ -94,26 +88,26 @@ void task1_get_box_color(int debug) {
 
 void task1_unload_box_lock(int debug) {
 	//Unlock box and get the box
-	box_lock(1);
-	arm(11);
-	gripper(10);
+	box_lock(0);
+	arm(21);
+	HAL_Delay(500);
+	gripper(20);
+	HAL_Delay(500);
 	arm(0);
 }
 
 void task1_unload_box(int debug) {
-	//Get the arm to the position to adjust the battery lock
-	battery_holder(3);
-	arm(13);
-	battery_holder(2);
-	arm(12);
+	//Get the arm to the position
+	arm(20);
 
 	//Unload the box
-	gripper(0);
+	gripper(22);
+	HAL_Delay(500);
+	move_backward_slow(200);
 
 	//Get the arm to the resting position
-	arm(13);
-	battery_holder(3);
 	arm(0);
+	gripper(0);
 }
 
 void task1() {

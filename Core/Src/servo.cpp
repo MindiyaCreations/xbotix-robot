@@ -6,70 +6,73 @@ using namespace std;
 
 static int saved_gripper = 0;
 static int saved_arm = 0;
+static int esc_speed = 85;
 
 int angle_pwm(int angle) {
 	return 1804 + (1804 * angle / 180);
 }
 
 int pwm_angle(int pwm) {
-	return int((pwm - 1804) * 180 / 1804);
+	return int(max((pwm - 1804), 0) * 180 / 1804);
 }
 
 void run_esc(int mode) {
 	if (mode == 0) {
-		for (int i = 0; i < 90; i++) {
+		for (int i = 0; i < esc_speed; i++) {
 			TIM3->CCR4 = 1804 + (1804 * i / 180);
-			HAL_Delay(10);
+			HAL_Delay(4);
 		}
 	} else if (mode == 1) {
-		for (int i = 90; i >= 0; i--) {
+		for (int i = esc_speed; i >= 0; i--) {
 			TIM3->CCR4 = 1804 + (1804 * i / 180);
-			HAL_Delay(10);
+			HAL_Delay(4);
 		}
 	}
 }
 
 void gripper(int mode) {
 	//0 - open (rest)
-	//10 - grab box
-	//20 - grab ball
-	//30 - grab bat voltage
-	map<int, int> mode_to_value = { { 0, 100 }, { 10, 180 }, { 20, 180 }, { 30,
-			160 } };
+	//20 - box grab
+	//21 - box slow release to holder
+	//22 - box slow release to task
+	//30 - ball open to align
+	//31 - ball grab
+	//32 - ball open
+	//40 - battery check
+	map<int, int> mode_to_value = { { 0, 120 }, { 20, 170 }, { 21, 150 }, { 22,
+			160 }, { 30, 157 }, { 31, 174 }, { 32, 160 }, { 40, 165 } };
 
 	if (mode_to_value.find(mode) == mode_to_value.end()) {
 		return;
 	}
 
 	int target_value = mode_to_value[mode];
-	saved_arm = pwm_angle(TIM3->CCR3);
+	saved_arm = max(pwm_angle(TIM3->CCR3), mode_to_value[0]);
 
 	int step = (target_value > saved_gripper) ? 1 : -1;
 
 	while (saved_gripper != target_value) {
 		saved_gripper += step;
 		TIM3->CCR3 = 1804 + (1804 * saved_gripper / 180);
-		HAL_Delay(10);
+		HAL_Delay(4);
 	}
 }
 
 void arm(int mode) {
 	//0 - upwards (rest)
-	//10 - grab box
-	//11 - hold box
-	//12 - place box
-	//13 - box battery holder
-	//20 - push button
-	//30 - grab ball
-	//31 - place ball
-	//32 - hold ball
-	//40 - grab bat voltage
-	//41 - hold bat
-	//42 - place bat
+	//10 - lower the arm to press the button
+	//20 - box grabbing level
+	//21 - box place level
+	//22 - box place align
+	//30 - ball grabbing level
+	//31 - ball place level
+	//40 - battery checking level
+	//41 - battery temp resting
+	//42 - battery grabbing level
 
-	map<int, int> mode_to_value = { { 0, 220 }, { 10, -95 }, { 11, 278 }, { 12,
-			-95 }, { 13, -85 }, { 20, -40 }, { 30, -40 }, { 31, 290 },
-			{ 32, 220 }, { 40, 10 }, { 41, 70 }, { 42, 90 } };
+	map<int, int> mode_to_value = { { 0, 296 }, { 10, 13 }, { 20, -15 },
+			{ 21, 300 }, { 22, 290 }, { 30, 39 }, { 31, 300 }, { 40, 80 }, { 41,
+					200 }, { 42, 155 } };
 
 	if (mode_to_value.find(mode) == mode_to_value.end()) {
 		return;
@@ -83,50 +86,54 @@ void arm(int mode) {
 	while (saved_arm != target_value) {
 		saved_arm += step;
 		TIM3->CCR1 = 1804 + (1804 * saved_arm / 180);
-		HAL_Delay(10);
+		HAL_Delay(8);
 	}
 }
 
 void box_lock(int mode) {
-	//0 - unlock (reset)
-	//1 - lock box
-	if (mode == 0) {
-		for (int i = 80; i < 200; i++) {
-			TIM3->CCR2 = 1804 + (1804 * i / 180);
-			HAL_Delay(10);
-		}
-	} else if (mode == 1) {
-		for (int i = 200; i >= 80; i--) {
-			TIM3->CCR2 = 1804 + (1804 * i / 180);
-			HAL_Delay(10);
-		}
+	//0 - default
+	//10 - lock box
+	//20 - lock ball
+	map<int, int> mode_to_value = { { 0, 150 }, { 10, 200 }, { 20, 200 } };
+
+	if (mode_to_value.find(mode) == mode_to_value.end()) {
+		return;
+	}
+
+	int target_value = mode_to_value[mode];
+	saved_arm = pwm_angle(TIM3->CCR2);
+
+	int step = (target_value > saved_arm) ? 1 : -1;
+
+	while (saved_arm != target_value) {
+		saved_arm += step;
+		TIM3->CCR2 = 1804 + (1804 * saved_arm / 180);
+		HAL_Delay(4);
 	}
 }
 
 void ball_feeder(int mode) {
 	//0 - block (reset)
 	//1 - pass ball
-	int val[2] = { 28, 180 };
+	int val[2] = { 25, 180 };
 	if (mode == 1) {
 		for (int i = val[0]; i < val[1]; i++) {
 			TIM4->CCR1 = 1804 + (1804 * i / 180);
-			HAL_Delay(10);
+			HAL_Delay(4);
 		}
 	} else if (mode == 0) {
 		for (int i = val[1]; i >= val[0]; i--) {
 			TIM4->CCR1 = 1804 + (1804 * i / 180);
-			HAL_Delay(10);
+			HAL_Delay(4);
 		}
 	}
 }
 
 void battery_holder(int mode) {
-	// 0 - Battery open
-	// 1 - Battery close
-	// 2 - battery grab
-	// 3 - normal (reset)
-	map<int, int> mode_to_value = { { 0, -90 }, { 1, 175 }, { 2, 183 },
-			{ 3, 170 } };
+	// 0 - normal (reset)
+	// 10 - battery open
+	// 11 - battery grab
+	map<int, int> mode_to_value = { { 0, 160 }, { 10, 0 }, { 11, 177 } };
 
 	if (mode_to_value.find(mode) == mode_to_value.end()) {
 		return;
@@ -140,6 +147,81 @@ void battery_holder(int mode) {
 	while (saved_arm != target_value) {
 		saved_arm += step;
 		TIM4->CCR2 = 1804 + (1804 * saved_arm / 180);
-		HAL_Delay(10);
+		HAL_Delay(4);
+	}
+}
+
+int servo_test_get_cur(int id) {
+	switch (id) {
+	case 0: // GRIPPER
+		return pwm_angle(TIM3->CCR3);
+		break;
+	case 1: // ARM
+		return pwm_angle(TIM3->CCR1);
+		break;
+	case 2: // BOX LOCK
+		return pwm_angle(TIM3->CCR2);
+		break;
+	case 3: // BALL FEEDER
+		return pwm_angle(TIM4->CCR1);
+		break;
+	case 4: // BAT HOLDER
+		return pwm_angle(TIM4->CCR2);
+		break;
+	case 5: // ESC
+		return esc_speed;
+		break;
+	}
+}
+
+int servo_test_get_min_max(int id, int isMax) {
+	int arr[6][2] = { { 120, 180 }, { -15, 300 }, { 0, 250 }, { 0, 200 }, {
+			-100, 200 }, { 0, 180 } };
+	return arr[id][isMax];
+}
+
+void esc_test(int speed) {
+	for (int i = 0; i < speed; i++) {
+		TIM3->CCR4 = 1804 + (1804 * i / 180);
+		HAL_Delay(4);
+	}
+	HAL_Delay(500);
+	ball_feeder(0);
+	HAL_Delay(50);
+	ball_feeder(1);
+	for (int i = speed; i >= 0; i--) {
+		TIM3->CCR4 = 1804 + (1804 * i / 180);
+		HAL_Delay(4);
+	}
+}
+
+void servo_test(int id, int angle) {
+	int target_value = angle;
+	saved_arm = servo_test_get_cur(id);
+
+	int step = (target_value > saved_arm) ? 1 : -1;
+
+	while (saved_arm != target_value) {
+		saved_arm += step;
+		int pwm = 1804 + (1804 * saved_arm / 180);
+
+		switch (id) {
+		case 0: // GRIPPER
+			TIM3->CCR3 = pwm;
+			break;
+		case 1: // ARM
+			TIM3->CCR1 = pwm;
+			break;
+		case 2: // BOX LOCK
+			TIM3->CCR2 = pwm;
+			break;
+		case 3: // BALL FEEDER
+			TIM4->CCR1 = pwm;
+			break;
+		case 4: // BAT HOLDER
+			TIM4->CCR2 = pwm;
+			break;
+		}
+		HAL_Delay(8);
 	}
 }

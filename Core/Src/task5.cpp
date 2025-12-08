@@ -20,7 +20,7 @@ void task5_check_battery(int debug) {
 	gripper(0);
 
 	//Check the battery polarity
-	gripper(30);
+	gripper(40);
 	arm(40);
 	collected = get_opto_isolator();
 	tower_led(collected);
@@ -28,11 +28,16 @@ void task5_check_battery(int debug) {
 	while (debug && !get_button(1))
 		;
 
-	// Get the arm to normal position
-	arm(0);
+	if(collected == 0){
+		// Not grabbing this battery
+		// Get the arm to normal position
+		arm(0);
+	}else{
+		// Grabbing this battery
+		arm(41);
+	}
 	gripper(0);
 	battery_holder(0);
-	HAL_Delay(1000);
 	tower_led(0);
 }
 
@@ -40,27 +45,25 @@ void task5_get_battery(int debug) {
 	//move forward to align the battery
 	move_forward(800);
 
-	// Get the arm to the battery lock position
+	// Get the arm to the battery lock open position
 	arm(41);
-	battery_holder(1);
+	battery_holder(10);
 
-	while (debug && !get_button(1))
-		;
 
 	// Get the battery to the locked position
 	arm(42);
+
+	// Get the battery lock position
+	battery_holder(11);
 }
 
 void task5_release_battery(int debug) {
-	// Get the arm to the battery release position
-	arm(41);
-
 	// Release battery
-	battery_holder(0);
+	battery_holder(10);
 
 	// Get the arm to the reset position
-	gripper(0);
 	arm(0);
+	battery_holder(0);
 }
 
 void task5_oled_init() {
