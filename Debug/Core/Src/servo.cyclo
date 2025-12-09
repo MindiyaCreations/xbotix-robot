@@ -8,13 +8,13 @@ C:\ST\STM32CubeIDE_1.19.0\STM32CubeIDE\plugins\com.st.stm32cube.ide.mcu.external
 C:\ST\STM32CubeIDE_1.19.0\STM32CubeIDE\plugins\com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.13.3.rel1.win32_1.0.0.202411081344\tools\bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include/c++/13.3.1/bits/stl_map.h:314:7:std::map<_Key, _Tp, _Compare, _Alloc>::~map() [with _Key = int; _Tp = int; _Compare = std::less<int>; _Alloc = std::allocator<std::pair<const int, int> >]	1
 ../Core/Src/servo.cpp:33:6:void gripper(int)	4
 ../Core/Src/servo.cpp:61:6:void arm(int)	4
-../Core/Src/servo.cpp:93:6:void box_lock(int)	4
-../Core/Src/servo.cpp:115:6:void ball_feeder(int)	5
-../Core/Src/servo.cpp:132:6:void battery_holder(int)	4
-../Core/Src/servo.cpp:154:5:int servo_test_get_cur(int)	6
-../Core/Src/servo.cpp:177:5:int servo_test_get_min_max(int, int)	1
-../Core/Src/servo.cpp:183:6:void esc_test(int)	3
-../Core/Src/servo.cpp:198:6:void servo_test(int, int)	8
+../Core/Src/servo.cpp:94:6:void box_lock(int)	4
+../Core/Src/servo.cpp:116:6:void ball_feeder(int)	5
+../Core/Src/servo.cpp:133:6:void battery_holder(int)	4
+../Core/Src/servo.cpp:156:5:int servo_test_get_cur(int)	6
+../Core/Src/servo.cpp:179:5:int servo_test_get_min_max(int, int)	1
+../Core/Src/servo.cpp:185:6:void esc_test(int)	3
+../Core/Src/servo.cpp:200:6:void servo_test(int, int)	8
 C:\ST\STM32CubeIDE_1.19.0\STM32CubeIDE\plugins\com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.13.3.rel1.win32_1.0.0.202411081344\tools\bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include/c++/13.3.1/bits/stl_algobase.h:257:5:constexpr const _Tp& std::max(const _Tp&, const _Tp&) [with _Tp = int]	2
 C:\ST\STM32CubeIDE_1.19.0\STM32CubeIDE\plugins\com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.13.3.rel1.win32_1.0.0.202411081344\tools\bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include/c++/13.3.1/bits/stl_map.h:240:7:std::map<_Key, _Tp, _Compare, _Alloc>::map(std::initializer_list<std::pair<const _Key, _Tp> >, const _Compare&, const allocator_type&) [with _Key = int; _Tp = int; _Compare = std::less<int>; _Alloc = std::allocator<std::pair<const int, int> >]	1
 C:\ST\STM32CubeIDE_1.19.0\STM32CubeIDE\plugins\com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.13.3.rel1.win32_1.0.0.202411081344\tools\bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include/c++/13.3.1/bits/stl_tree.h:662:9:std::_Rb_tree<int, std::pair<const int, int>, std::_Select1st<std::pair<const int, int> >, std::less<int>, std::allocator<std::pair<const int, int> > >::_Rb_tree_impl<std::less<int>, true>::~_Rb_tree_impl()	1

@@ -60,7 +60,7 @@ void task1_get_box(int debug) {
 void task1_get_box_color(int debug) {
 	//Set the box to the color sensor
 	arm(21);
-	HAL_Delay(500);
+	HAL_Delay(1500);
 
 	//Set arm to the resting position and lock the box
 	gripper(21);

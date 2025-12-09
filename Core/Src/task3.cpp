@@ -61,7 +61,6 @@ void task3_get_ball(int debug) {
 	// Get the ball
 	gripper(31);
 
-
 	// Get the arm to the color sensing position
 	arm(31);
 	HAL_Delay(500);
@@ -108,13 +107,47 @@ void task3_oled_init() {
 }
 
 void task3_oled_state() {
+//	static int print_state = -1;
 //	if (state == print_state)
 //		return;
 //	print_state = state;
 	ssd1306_Fill(Black);
 	char msg_buffer[20];
-	ssd1306_SetCursor(2, 10);
-	snprintf(msg_buffer, 20, "%d", state);
+	ssd1306_SetCursor(2, 0);
+	snprintf(msg_buffer, 20, "Task 3 %d");
+	ssd1306_WriteString(msg_buffer, Font_11x18, White);
+	ssd1306_UpdateScreen();
+	ssd1306_SetCursor(2, 18);
+	snprintf(msg_buffer, 20, "%d %d", state, collected);
+	ssd1306_WriteString(msg_buffer, Font_11x18, White);
+
+	ssd1306_SetCursor(2, 36);
+	switch (state) {
+	case 0:
+		snprintf(msg_buffer, 20, "GO LANE");
+		break;
+	case 1:
+		snprintf(msg_buffer, 20, "IN LANE");
+		break;
+	case 2:
+		snprintf(msg_buffer, 20, "R FIND");
+		break;
+	case 3:
+		snprintf(msg_buffer, 20, "L FIND");
+		break;
+	case 4:
+		snprintf(msg_buffer, 20, "R END");
+		break;
+	case 5:
+		snprintf(msg_buffer, 20, "L END");
+		break;
+	case 6:
+		snprintf(msg_buffer, 20, "FIND END");
+		break;
+	case 7:
+		snprintf(msg_buffer, 20, "END LANE");
+		break;
+	}
 	ssd1306_WriteString(msg_buffer, Font_11x18, White);
 	ssd1306_UpdateScreen();
 }
@@ -170,10 +203,12 @@ void wall_follow_move(int left, int right) {
 	float left_perp = (left + LEFT_SENSOR_OFFSET) * cosf(angle_rad);
 	float right_perp = (right + RIGHT_SENSOR_OFFSET) * cosf(angle_rad);
 
-	if (left_perp < open_distance && right_perp >= open_distance && (state != 2 && state != 3)) {
+	if (left_perp < open_distance && right_perp >= open_distance
+			&& (state != 2 && state != 3)) {
 		distance_error = (left_perp - 65);
 		tower_led(1);
-	} else if (right_perp < open_distance && left_perp >= open_distance && (state != 2 && state != 3)) {
+	} else if (right_perp < open_distance && left_perp >= open_distance
+			&& (state != 2 && state != 3)) {
 		distance_error = -(right_perp - 65);
 		tower_led(3);
 	} else if (left_perp < open_distance && right_perp < open_distance) {
@@ -204,14 +239,12 @@ void task3() {
 	buzzer(3);
 	int left = get_left_distance(), right = get_right_distance();
 	float alpha = 0.7;
-//	int temp = get_rotation(1);
 	while (true) {
-		left = (alpha*get_left_distance()) + ((1-alpha) * left);
-		right = (alpha*get_right_distance()) + ((1-alpha) * right);
+		left = (alpha * get_left_distance()) + ((1 - alpha) * left);
+		right = (alpha * get_right_distance()) + ((1 - alpha) * right);
 		int front = get_front_distance();
 		task3_oled_state();
 
-//		if (state == 0 && front < 10) {
 		if (state == 0 && (right > open_lane || left > open_lane)) {
 			if (right > open_lane) {
 				turn_right_90_wall(1);
@@ -220,20 +253,21 @@ void task3() {
 				turn_left_90_wall(1);
 			}
 			state = 1;
-//			temp = get_rotation(1);
+			task3_oled_state();
 			continue;
 		}
 
 		if (state == 1) {
-//			temp = get_rotation(1);
 			if (right > open_lane) {
 				turn_right_90_wall(1);
 				state = 2;
+				task3_oled_state();
 				continue;
 			}
 			if (left > open_lane) {
 				turn_left_90_wall(1);
 				state = 3;
+				task3_oled_state();
 				continue;
 			}
 		}
@@ -248,8 +282,8 @@ void task3() {
 
 			move_backward(200); //Avoid hitting the ball holder when taking a u turn
 			turn_left_180(0);
-//			temp = get_rotation(1);
 			state += 2;
+			task3_oled_state();
 			continue;
 		}
 
@@ -262,24 +296,29 @@ void task3() {
 			}
 			state = 1;
 			collected += 1;
-//			temp = get_rotation(1);
+			if(collected == 5){
+				state = 6;
+			}
+			task3_oled_state();
 			continue;
 		}
 
-		if (collected == 5) {
-//			if (state == 0 && front < 10) {
-			if (state == 0 && right > open_lane) {
-				turn_right_90_wall(0);
-				state = 1;
-//				temp = get_rotation(1);
-				continue;
+		if (state == 6 && (right > open_lane || left > open_lane)) {
+			if (right > open_lane) {
+				turn_right_90_wall(1);
 			}
-			if (state == 1) {
-				int sensor_reading = get_line_sensors();
-				int junction = get_junction_type(sensor_reading);
-				if (junction != 2)
-					break;
+			if (left > open_lane) {
+				turn_left_90_wall(1);
 			}
+			state = 7;
+			task3_oled_state();
+			continue;
+		}
+		if (state == 7) {
+			int sensor_reading = get_line_sensors();
+			int junction = get_junction_type(sensor_reading);
+			if (junction != 2)
+				break;
 		}
 
 		wall_follow_move(left, right);

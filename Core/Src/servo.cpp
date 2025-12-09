@@ -69,10 +69,11 @@ void arm(int mode) {
 	//40 - battery checking level
 	//41 - battery temp resting
 	//42 - battery grabbing level
+	//43 - battery lifting level
 
 	map<int, int> mode_to_value = { { 0, 296 }, { 10, 13 }, { 20, -15 },
 			{ 21, 300 }, { 22, 290 }, { 30, 39 }, { 31, 300 }, { 40, 80 }, { 41,
-					200 }, { 42, 155 } };
+					200 }, { 42, 170 }, {43, 185} };
 
 	if (mode_to_value.find(mode) == mode_to_value.end()) {
 		return;
@@ -133,7 +134,8 @@ void battery_holder(int mode) {
 	// 0 - normal (reset)
 	// 10 - battery open
 	// 11 - battery grab
-	map<int, int> mode_to_value = { { 0, 160 }, { 10, 0 }, { 11, 177 } };
+	// 12 - battery lock
+	map<int, int> mode_to_value = { { 0, 160 }, { 10, 0 }, { 11, 150 }, {12,165} };
 
 	if (mode_to_value.find(mode) == mode_to_value.end()) {
 		return;
