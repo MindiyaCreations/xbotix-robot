@@ -23,6 +23,7 @@ static int state = 0;
 static int collected = 0;
 static int X = 0;
 static int Y = 0;
+static int task_2_reg = 0;
 static int basket = 0;
 const int sweep_range = 100;
 static int sweep_pos = 0;
@@ -36,20 +37,49 @@ void task4_oled_init() {
 	ssd1306_UpdateScreen();
 }
 
-void task4_oled_state() {
-	static int print_state = -1;
-	if (state == print_state)
-		return;
-	print_state = state;
+void task4_oled_state(int id) {
+	ssd1306_Fill(Black);
 	char msg_buffer[20];
-	ssd1306_SetCursor(2, 10);
-	snprintf(msg_buffer, 20, "%d", state);
-	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+	ssd1306_SetCursor(2, 0);
+	snprintf(msg_buffer, 20, "Task 4 %d",state);
+	ssd1306_WriteString(msg_buffer, Font_11x18, White);
+	ssd1306_SetCursor(2, 18);
+	snprintf(msg_buffer, 20, "%d %d %d %d", task_2_reg, task_3_green_cnt,X,Y);
+	ssd1306_WriteString(msg_buffer, Font_11x18, White);
+
+	ssd1306_SetCursor(2, 36);
+	switch (id) {
+	case 0:
+		snprintf(msg_buffer, 20, "START");
+		break;
+	case 1:
+		snprintf(msg_buffer, 20, "ENTERING");
+		break;
+	case 2:
+		snprintf(msg_buffer, 20, "FRONT ALIGN");
+		break;
+	case 3:
+		snprintf(msg_buffer, 20, "SIDE ALIGN");
+		break;
+	case 4:
+		snprintf(msg_buffer, 20, "BALL SHOOT");
+		break;
+	case 5:
+		snprintf(msg_buffer, 20, "EXITING");
+		break;
+	case 6:
+		snprintf(msg_buffer, 20, "FINISHING");
+		break;
+	case 7:
+		snprintf(msg_buffer, 20, "GO TO CENTER");
+		break;
+	}
+	ssd1306_WriteString(msg_buffer, Font_11x18, White);
 	ssd1306_UpdateScreen();
 }
 
 void task4_math() {
-	int task_2_reg = (task_2_arr[0] << 2) + (task_2_arr[1] << 1)
+	task_2_reg = (task_2_arr[0] << 2) + (task_2_arr[1] << 1)
 			+ (task_2_arr[0]);
 	int cnt = ((task_3_green_cnt << 2) * task_2_arr[0])
 			+ ((task_3_green_cnt << 1) * task_2_arr[0])
@@ -81,6 +111,7 @@ void task4_align_robot_front() {
 }
 
 void task4_align_robot() {
+	task4_oled_state(2);
 	task4_align_robot_front();
 	stop_motors();
 	move_backward(800); // Get to the center
@@ -96,6 +127,7 @@ void task4_align_robot() {
 		//B,D
 		turn_left_90(0);
 	stop_motors();
+	task4_oled_state(3);
 	task4_align_robot_front();
 	stop_motors();
 	move_backward(800); // Get to the center
@@ -149,6 +181,7 @@ void task4_turn_robot() {
 
 void task4_ball_shoot() {
 	stop_motors();
+	task4_oled_state(4);
 	run_esc(0);
 	HAL_Delay(1000);
 	ball_feeder(0);
@@ -158,6 +191,7 @@ void task4_ball_shoot() {
 }
 
 void task4_return_robot() {
+	task4_oled_state(7);
 	sweep_pos -= sweep_range;
 	int initialLeftPos = encoder(true);
 	int initialRightPos = encoder(false);
@@ -193,6 +227,7 @@ void task4() {
 	task4_oled_init();
 	buzzer(4);
 	task4_math();
+	task4_oled_state(0);
 	while (true) {
 		int sensor_reading = get_line_sensors();
 		int junction = get_junction_type(sensor_reading);
@@ -201,6 +236,7 @@ void task4() {
 
 		if (state == 0 && junction == 4) {
 			turn_right_90(1);
+			task4_oled_state(1);
 			state = 1;
 			continue;
 		}
@@ -226,6 +262,7 @@ void task4() {
 			task4_return_robot();
 			collected += 1;
 			if (collected == 5) {
+				task4_oled_state(5);
 				task4_align_robot_front();
 				turn_left_180(0);
 				state = 3;
@@ -245,12 +282,12 @@ void task4() {
 		}
 
 		if (state == 4 && junction == 2) {
+			task4_oled_state(6);
 			turn_right_90(1);
 			break;
 		}
 
 		line_follow_move(sensor_reading, 0);
-		task4_oled_state();
 	}
 	stop_motors();
 }

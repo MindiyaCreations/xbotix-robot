@@ -71,7 +71,7 @@ void arm(int mode) {
 	//42 - battery grabbing level
 	//43 - battery lifting level
 
-	map<int, int> mode_to_value = { { 0, 296 }, { 10, 13 }, { 20, -15 },
+	map<int, int> mode_to_value = { { 0, 290 }, { 10, 13 }, { 20, -15 },
 			{ 21, 300 }, { 22, 290 }, { 30, 39 }, { 31, 300 }, { 40, 80 }, { 41,
 					200 }, { 42, 170 }, {43, 185} };
 

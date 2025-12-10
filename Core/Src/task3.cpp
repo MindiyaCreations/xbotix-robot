@@ -20,9 +20,6 @@ using namespace std;
 extern int task_3_green_cnt;
 extern int task_3_ball_order[5]; // 0 - Green | 1 - Red
 
-#define open_distance 130
-#define open_lane 180
-
 static int state = 0;
 static int collected = 0;
 static int print_state = -1;
@@ -63,7 +60,7 @@ void task3_get_ball(int debug) {
 
 	// Get the arm to the color sensing position
 	arm(31);
-	HAL_Delay(500);
+	HAL_Delay(2000);
 	box_lock(20);
 	while (debug && !get_button(1))
 		;
@@ -107,18 +104,17 @@ void task3_oled_init() {
 }
 
 void task3_oled_state() {
-//	static int print_state = -1;
-//	if (state == print_state)
-//		return;
-//	print_state = state;
+	static int print_state = -1;
+	if (state == print_state)
+		return;
+	print_state = state;
 	ssd1306_Fill(Black);
 	char msg_buffer[20];
 	ssd1306_SetCursor(2, 0);
-	snprintf(msg_buffer, 20, "Task 3 %d");
+	snprintf(msg_buffer, 20, "Task 3 %d",state);
 	ssd1306_WriteString(msg_buffer, Font_11x18, White);
-	ssd1306_UpdateScreen();
 	ssd1306_SetCursor(2, 18);
-	snprintf(msg_buffer, 20, "%d %d", state, collected);
+	snprintf(msg_buffer, 20, "%d", collected);
 	ssd1306_WriteString(msg_buffer, Font_11x18, White);
 
 	ssd1306_SetCursor(2, 36);
@@ -238,10 +234,9 @@ void task3() {
 	task3_oled_init();
 	buzzer(3);
 	int left = get_left_distance(), right = get_right_distance();
-	float alpha = 0.7;
 	while (true) {
-		left = (alpha * get_left_distance()) + ((1 - alpha) * left);
-		right = (alpha * get_right_distance()) + ((1 - alpha) * right);
+		left = (WALL_ALPHA * get_left_distance()) + ((1 - WALL_ALPHA) * left);
+		right = (WALL_ALPHA * get_right_distance()) + ((1 - WALL_ALPHA) * right);
 		int front = get_front_distance();
 		task3_oled_state();
 
@@ -291,8 +286,10 @@ void task3() {
 				&& (right > open_lane && left > open_lane)) {
 			if (state == 4) {
 				turn_right_90_wall(1);
+				buzzer(1);
 			} else {
 				turn_left_90_wall(1);
+				buzzer(1);
 			}
 			state = 1;
 			collected += 1;

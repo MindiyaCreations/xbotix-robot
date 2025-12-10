@@ -130,8 +130,26 @@ void move_forward_wall(int encoder_cnts) {
 			&& abs(encoder(false) - initialRightPos) < totalCountRight) {
 		int left = get_left_distance();
 		int right = get_right_distance();
+
 		wall_follow_move(left, right);
 //		run(MOTOR_L_NORMAL, MOTOR_R_NORMAL);
+	}
+	stop_motors();
+}
+
+void move_foward_wall_in_lane(int isLeftLane, int untilClose) {
+	int left = get_left_distance();
+	int right = get_right_distance();
+	while ((untilClose == 0)
+			&& ((isLeftLane && left > open_distance)
+					|| ((isLeftLane == 0) && right > open_distance))
+			|| (untilClose == 0)
+					&& ((isLeftLane && left < open_distance)
+							|| ((isLeftLane == 1) && right < open_distance))) {
+		left = (WALL_ALPHA * get_left_distance()) + ((1 - WALL_ALPHA) * left);
+		right = (WALL_ALPHA * get_right_distance())
+				+ ((1 - WALL_ALPHA) * right);
+		wall_follow_move(left, right);
 	}
 	stop_motors();
 }
@@ -223,6 +241,38 @@ void turn_right_90(int isMoveForward) {
 	turn_right_encoder(RIGHT_L_90_ENCODER_COUNT, RIGHT_R_90_ENCODER_COUNT);
 }
 
+void turn_left_60(int isMoveForward) {
+	if (isMoveForward) {
+		move_forward(FORWARD_60_ENCODER_COUNT);
+		HAL_Delay(500);
+	}
+	turn_left_encoder(LEFT_L_60_ENCODER_COUNT, LEFT_R_60_ENCODER_COUNT);
+}
+
+void turn_right_60(int isMoveForward) {
+	if (isMoveForward) {
+		move_forward(FORWARD_60_ENCODER_COUNT);
+		HAL_Delay(500);
+	}
+	turn_right_encoder(RIGHT_L_60_ENCODER_COUNT, RIGHT_R_60_ENCODER_COUNT);
+}
+
+void turn_left_120(int isMoveForward) {
+	if (isMoveForward) {
+		move_forward(FORWARD_120_ENCODER_COUNT);
+		HAL_Delay(500);
+	}
+	turn_left_encoder(LEFT_L_120_ENCODER_COUNT, LEFT_R_120_ENCODER_COUNT);
+}
+
+void turn_right_120(int isMoveForward) {
+	if (isMoveForward) {
+		move_forward(FORWARD_120_ENCODER_COUNT);
+		HAL_Delay(500);
+	}
+	turn_right_encoder(RIGHT_L_120_ENCODER_COUNT, RIGHT_R_120_ENCODER_COUNT);
+}
+
 void turn_left_180(int isMoveForward) {
 	if (isMoveForward) {
 		move_forward(FORWARD_180_ENCODER_COUNT);
@@ -239,32 +289,61 @@ void turn_right_180(int isMoveForward) {
 	turn_right_encoder(RIGHT_L_180_ENCODER_COUNT, RIGHT_R_180_ENCODER_COUNT);
 }
 
+
+void turn_left_cutom(int left_cnt,int right_cnt,int forward_cnt) {
+	if (forward_cnt > 0) {
+		move_forward(forward_cnt);
+		HAL_Delay(500);
+	}
+	turn_left_encoder(left_cnt, right_cnt);
+}
+
+void turn_right_cutom(int left_cnt,int right_cnt,int forward_cnt) {
+	if (forward_cnt > 0) {
+		move_forward(forward_cnt);
+		HAL_Delay(500);
+	}
+	turn_right_encoder(left_cnt, right_cnt);
+}
+
 void turn_left_90_wall(int isMoveForward) {
+	move_foward_wall_in_lane(1, 1);
+	buzzer(1);
+	HAL_Delay(500);
 	if (isMoveForward) {
 		move_forward_wall(FORWARD_90_WALL_ENCODER_COUNT);
-		buzzer(1);
+		buzzer(2);
 		HAL_Delay(500);
 	}
 	turn_left_encoder(LEFT_L_90_ENCODER_COUNT, LEFT_R_90_ENCODER_COUNT);
 	HAL_Delay(500);
+	move_foward_wall_in_lane(1, 0);
+	buzzer(1);
+	HAL_Delay(500);
 	if (isMoveForward) {
 		move_forward_wall(FORWARD_90_WALL_AFTER_ENCODER_COUNT);
-		buzzer(1);
+		buzzer(2);
 		HAL_Delay(500);
 	}
 }
 
 void turn_right_90_wall(int isMoveForward) {
+	move_foward_wall_in_lane(0, 1);
+	buzzer(1);
+	HAL_Delay(500);
 	if (isMoveForward) {
 		move_forward_wall(FORWARD_90_WALL_ENCODER_COUNT);
-		buzzer(1);
+		buzzer(2);
 		HAL_Delay(500);
 	}
 	turn_right_encoder(RIGHT_L_90_ENCODER_COUNT, RIGHT_R_90_ENCODER_COUNT);
 	HAL_Delay(500);
+	move_foward_wall_in_lane(0, 0);
+	buzzer(1);
+	HAL_Delay(500);
 	if (isMoveForward) {
 		move_forward_wall(FORWARD_90_WALL_AFTER_ENCODER_COUNT);
-		buzzer(1);
+		buzzer(2);
 		HAL_Delay(500);
 	}
 }

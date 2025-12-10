@@ -49,8 +49,8 @@ void task5_get_battery(int debug) {
 	move_forward(800);
 
 	// Get the arm to the battery lock open position
-	arm(41);
 	battery_holder(10);
+	arm(41);
 
 	// Get the battery to the grab position
 	arm(42);
@@ -87,11 +87,11 @@ void task5_oled_init() {
 }
 
 void task5_oled_state() {
-	static int print_state = -1, print_sub_state = -1;
-	if (state == print_state && sub_state == print_sub_state)
-		return;
-	print_state = state;
-	print_sub_state = sub_state;
+//	static int print_state = -1, print_sub_state = -1;
+//	if (state == print_state && sub_state == print_sub_state)
+//		return;
+//	print_state = state;
+//	print_sub_state = sub_state;
 	ssd1306_Fill(Black);
 	char msg_buffer[20];
 	ssd1306_SetCursor(2, 0);
@@ -110,27 +110,51 @@ void task5_oled_state() {
 	case 1:
 		switch (sub_state) {
 		case 0:
-			snprintf(msg_buffer, 20, "L JUN 2");
+			snprintf(msg_buffer, 20, "L JUN");
 			break;
 		case 1:
-			snprintf(msg_buffer, 20, "L RIGHT");
+			snprintf(msg_buffer, 20, "L ARC S");
 			break;
 		case 2:
-			snprintf(msg_buffer, 20, "L LEFT");
+			snprintf(msg_buffer, 20, "L ARC S");
 			break;
 		case 3:
-			snprintf(msg_buffer, 20, "L EXIT");
+			snprintf(msg_buffer, 20, "L ARC E");
 			break;
 		case 4:
-			snprintf(msg_buffer, 20, "L EXIT");
+			snprintf(msg_buffer, 20, "L ARC E");
 			break;
 		case 5:
-			snprintf(msg_buffer, 20, "L EXITED");
+			snprintf(msg_buffer, 20, "L BAT");
 			break;
 		case 6:
-			snprintf(msg_buffer, 20, "L EXITED");
+			snprintf(msg_buffer, 20, "L BAT");
 			break;
 		case 7:
+			snprintf(msg_buffer, 20, "L R ARC E");
+			break;
+		case 8:
+			snprintf(msg_buffer, 20, "L R ARC E");
+			break;
+		case 9:
+			snprintf(msg_buffer, 20, "L R ARC S");
+			break;
+		case 10:
+			snprintf(msg_buffer, 20, "L R ARC S");
+			break;
+		case 11:
+			snprintf(msg_buffer, 20, "L R JUN");
+			break;
+		case 12:
+			snprintf(msg_buffer, 20, "L R JUN");
+			break;
+		case 13:
+			snprintf(msg_buffer, 20, "JUN 1");
+			break;
+		case 14:
+			snprintf(msg_buffer, 20, "JUN 1");
+			break;
+		case 15:
 			snprintf(msg_buffer, 20, "WAIT JUN 3");
 			break;
 		}
@@ -138,46 +162,70 @@ void task5_oled_state() {
 	case 2:
 		switch (sub_state) {
 		case 0:
-			snprintf(msg_buffer, 20, "R JUN 2");
+			snprintf(msg_buffer, 20, "R JUN");
 			break;
 		case 1:
-			snprintf(msg_buffer, 20, "R RIGHT");
+			snprintf(msg_buffer, 20, "R ARC S");
 			break;
 		case 2:
-			snprintf(msg_buffer, 20, "R LEFT");
+			snprintf(msg_buffer, 20, "R ARC S");
 			break;
 		case 3:
-			snprintf(msg_buffer, 20, "R EXIT");
+			snprintf(msg_buffer, 20, "R ARC E");
 			break;
 		case 4:
-			snprintf(msg_buffer, 20, "R EXIT");
+			snprintf(msg_buffer, 20, "R ARC E");
 			break;
 		case 5:
-			snprintf(msg_buffer, 20, "R EXITED");
+			snprintf(msg_buffer, 20, "R BAT");
 			break;
 		case 6:
-			snprintf(msg_buffer, 20, "R EXITED");
+			snprintf(msg_buffer, 20, "R BAT");
 			break;
 		case 7:
+			snprintf(msg_buffer, 20, "R R ARC E");
+			break;
+		case 8:
+			snprintf(msg_buffer, 20, "R R ARC E");
+			break;
+		case 9:
+			snprintf(msg_buffer, 20, "R R ARC S");
+			break;
+		case 10:
+			snprintf(msg_buffer, 20, "R R ARC S");
+			break;
+		case 11:
+			snprintf(msg_buffer, 20, "R R JUN");
+			break;
+		case 12:
+			snprintf(msg_buffer, 20, "R R JUN");
+			break;
+		case 13:
+			snprintf(msg_buffer, 20, "JUN 1");
+			break;
+		case 14:
+			snprintf(msg_buffer, 20, "JUN 1");
+			break;
+		case 15:
 			snprintf(msg_buffer, 20, "WAIT JUN 3");
 			break;
 		}
 		break;
-		case 3:
-			snprintf(msg_buffer, 20, "BAT PLACE");
-			break;
-		case 4:
-			snprintf(msg_buffer, 20, "RET TO T");
-			break;
-		case 5:
-			snprintf(msg_buffer, 20, "GO JUN 1");
-			break;
-		case 6:
-			snprintf(msg_buffer, 20, "GO JUN 0");
-			break;
-		case 7:
-			snprintf(msg_buffer, 20, "GO END SQ");
-			break;
+	case 3:
+		snprintf(msg_buffer, 20, "BAT PLACE");
+		break;
+	case 4:
+		snprintf(msg_buffer, 20, "RET TO T");
+		break;
+	case 5:
+		snprintf(msg_buffer, 20, "GO JUN 1");
+		break;
+	case 6:
+		snprintf(msg_buffer, 20, "GO JUN 0");
+		break;
+	case 7:
+		snprintf(msg_buffer, 20, "GO END SQ");
+		break;
 	}
 	ssd1306_WriteString(msg_buffer, Font_11x18, White);
 	ssd1306_UpdateScreen();
@@ -189,68 +237,117 @@ void task5_grab_battery(int isModeLeft) {
 		sensor_reading = get_line_sensors();
 		junction = get_junction_type(sensor_reading);
 
-		if (junction == 3) {
-			turn_left_90(1);
-			continue;
-		} else if (junction == 4) {
-			turn_right_90(1);
-			continue;
-		}
-
-		if (sub_state == 0 && junction == 2) {
-			if (isModeLeft) {
-				sub_state = 1;
-				task5_oled_state();
-				turn_right_90(1);
-			} else {
-				sub_state = 2;
-				task5_oled_state();
-				turn_left_90(1);
+		if (junction == 2 || junction == 3 || junction == 4) {
+			if (sub_state == 0) { // Before the Arc junction
+				if (isModeLeft) {
+					sub_state = 1;
+					turn_right_90(1);
+					HAL_Delay(500);
+					move_backward(700);
+					HAL_Delay(500);
+				} else {
+					sub_state = 2;
+					turn_left_90(1);
+					HAL_Delay(500);
+					move_backward(700);
+					HAL_Delay(500);
+				}
+			} else if (sub_state == 1 || sub_state == 2) { // The start of the Arc
+				if (sub_state % 2 == 1) {
+					turn_right_60(1);
+				} else {
+					turn_left_60(1);
+				}
+				HAL_Delay(500);
+				sub_state += 2;
+			} else if (sub_state == 3 || sub_state == 4) { // Going to the Bat holder
+				stop_motors();
+				move_forward(400);
+				HAL_Delay(500);
+				if (sub_state % 2 == 1) {
+					turn_left_cutom(2100, 2100, 1200);
+				} else {
+					turn_right_cutom(2100, 2100, 1200);
+				}
+				HAL_Delay(500);
+				move_backward(700);
+				HAL_Delay(500);
+				sub_state += 2;
+			} else if (sub_state == 7 || sub_state == 8) { // Return to the end of the Arc
+				if (sub_state % 2 == 1) {
+					turn_right_cutom(1700, 1700, 1300);
+				} else {
+					turn_left_cutom(1700, 1700, 1300);
+				}
+				HAL_Delay(500);
+//				move_backward(700);
+//				HAL_Delay(500);
+				sub_state += 2;
+			} else if (sub_state == 9 || sub_state == 10) { // Return to the start of the Arc
+				if (sub_state % 2 == 1) {
+					turn_left_60(1);
+				} else {
+					turn_right_60(1);
+				}
+				HAL_Delay(500);
+				move_backward(700);
+				HAL_Delay(500);
+				sub_state += 2;
+			} else if (sub_state == 11 || sub_state == 12) { // At the junction
+				if (sub_state % 2 == 1) {
+					turn_left_90(1);
+				} else {
+					turn_right_90(1);
+				}
+				sub_state += 2;
+			} else if (sub_state == 13 || sub_state == 14) { // At the junction 1
+				break;
 			}
-			continue;
+
+			stop_motors();
+			task5_oled_state();
+			buzzer(sub_state);
 		}
 
-		if ((sub_state == 1 || sub_state == 2)
-				&& (get_front_distance() <= 90)) {
+		if ((sub_state == 5 || sub_state == 6)
+				&& (get_front_distance() <= 110)) {
+			move_backward_slow(800);
+			HAL_Delay(500);
+			front_align_object_line_follow(100, 5, 0);
+			HAL_Delay(500);
 			front_align_object(90, 5, 1);
 			stop_motors();
+			HAL_Delay(500);
 			task5_check_battery(0);
 			if (collected == 0 && state == 0) {
 				// Get the arm to the reset position
 				gripper(0);
 				arm(0);
+				HAL_Delay(500);
+				move_forward(600);
 			} else {
 				if (collected == 0) {
 					collected = 1;
 					buzzer(3);
 				}
 				task5_get_battery(0);
+				HAL_Delay(500);
+				move_backward(200);
 			}
-			move_backward(200);
+			HAL_Delay(500);
 			turn_left_180(0);
+			HAL_Delay(500);
+			move_backward(500);
 			sub_state += 2;
 			task5_oled_state();
 			continue;
 		}
-
-		if ((sub_state == 3 || sub_state == 4) && junction == 2) {
-			if (isModeLeft) {
-				turn_right_90(1);
-			} else {
-				turn_left_90(1);
-			}
-			sub_state += 2;
-			task5_oled_state();
-			continue;
-		}
-
-		if ((sub_state == 5 || sub_state == 6) && junction == 2)
-			break;
 
 		line_follow_move(sensor_reading, 0);
 	}
 	stop_motors();
-	sub_state = 7;
+	sub_state = 15;
+	task5_oled_state();
 }
 
 void task5() {
@@ -260,29 +357,39 @@ void task5() {
 		sensor_reading = get_line_sensors();
 		junction = get_junction_type(sensor_reading);
 
-		if (junction == 3) {
+		if (junction == 3 && state != 7) {
 			turn_left_90(1);
+			if (state == 3){
+				state = 4;
+			}else if(state == 4){
+				move_backward(500);
+			}
 			continue;
-		} else if (junction == 4) {
+		} else if (junction == 4 && state != 7) {
 			turn_right_90(1);
+			if (state == 3){
+				state = 4;
+			}else if(state == 4){
+				move_backward(500);
+			}
 			continue;
 		}
 
 		if (state == 0 && junction == 2) {
 			if (get_button(4)) {
-				state = 1;
-				task5_oled_state();
 				turn_left_90(1);
 				task5_grab_battery(1);
-			} else {
-				state = 2;
+				state = 1;
 				task5_oled_state();
+			} else {
 				turn_right_90(1);
 				task5_grab_battery(0);
+				state = 2;
+				task5_oled_state();
 			}
 
 			if (collected == 0) {
-				move_forward(100);
+				move_forward(1200);
 				if (get_button(4)) {
 					task5_grab_battery(0);
 					state = 2;
@@ -313,12 +420,20 @@ void task5() {
 			continue;
 		}
 
-		if ((state == 3) && (get_front_distance() <= 20)) {
+		if ((state == 4) && (get_front_distance() <= 40)) {
+			stop_motors();
+			HAL_Delay(500);
 			front_align_object(20, 5, 1);
 			stop_motors();
+			HAL_Delay(500);
 			task5_release_battery(0);
-			move_backward(200);
+			HAL_Delay(500);
+			move_backward(300);
+			HAL_Delay(500);
 			turn_left_180(0);
+			HAL_Delay(500);
+			move_backward(500);
+			HAL_Delay(500);
 			state = 4;
 			task5_oled_state();
 			continue;
@@ -336,7 +451,7 @@ void task5() {
 		}
 
 		if (state == 5 && junction == 2) {
-			move_forward(100);
+			move_forward(1000);
 			state = 6;
 			task5_oled_state();
 			continue;
@@ -350,12 +465,11 @@ void task5() {
 		}
 
 		if (state == 7 && junction == 2) {
-			move_forward(600);
+			move_forward(3000);
 			break;
 		}
 
 		line_follow_move(sensor_reading, 1);
-		task5_oled_state();
 	}
 	stop_motors();
 }

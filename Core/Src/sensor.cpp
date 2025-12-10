@@ -10,6 +10,7 @@ extern I2C_HandleTypeDef hi2c1;
 ADC_ChannelConfTypeDef ADC_CH_Cfg = { 0 };
 static int sensor_reading_red = 0, sensor_reading_green = 0,
 		sensor_reading_blue = 0;
+static int prev_junc = -1, prev_junc_cnt = 0;
 
 VL53L0X_Dev_t sensor_l, sensor_r, sensor_f;
 
@@ -205,34 +206,48 @@ int get_line_sensors() {
 }
 
 int get_junction_type(int sensor) {
+	int junc = 0;
 	switch (sensor) {
 	case 255: // All white
-		return 1;
+		junc = 1;
 		break;
 	case 0: // All black
-		return 2;
+	case 1:
+	case 128:
+		junc = 2;
 		break;
 	case 15: // Left turn
 	case 7:
 	case 3:
-	case 1:
-		return 3;
+		junc = 3;
 		break;
 	case 240: // Right turn
 	case 224:
 	case 192:
-	case 128:
-		return 4;
+		junc = 4;
 		break;
 	case 135: // Left turn Task 2
-		return 5;
+		junc = 5;
 		break;
 	case 225: // Right turn Task 2
-		return 6;
+		junc = 6;
 		break;
 	case 60: // Box placement Task 1
-		return 7;
+		junc = 7;
 		break;
+	}
+	if(junc == 0){
+		prev_junc = 0;
+		prev_junc_cnt = 0;
+		return 0;
+	}
+	if(junc == prev_junc)
+		prev_junc_cnt += 1;
+	prev_junc = junc;
+	if(prev_junc_cnt >= 2){
+		prev_junc_cnt = 0;
+		prev_junc = 0;
+		return junc;
 	}
 	return 0;
 }
