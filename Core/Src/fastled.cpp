@@ -1,6 +1,7 @@
 #include "main.h"
 #include "fastled.h"
 #include "io.h"
+#include "motor.h"
 #include <algorithm>
 
 uint16_t pwm_data_buffer[DMA_BUF_SIZE];
@@ -191,6 +192,10 @@ void debug_led(int type) {
 		break;
 	}
 	led_update();
+	if(type != 16){
+		stop_motors();
+		HAL_Delay(1000);
+	}
 }
 
 void color_sensor(int type) {
