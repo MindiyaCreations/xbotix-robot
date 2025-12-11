@@ -68,6 +68,127 @@ void tower_led(int type) {
 		led_color_data[1][1] = 0; //R
 		led_color_data[1][2] = 255; //B
 		break;
+	case 4: //DEBUG :
+		led_color_data[1][0] = 0; //G
+		led_color_data[1][1] = 255; //R
+		led_color_data[1][2] = 255; //B
+		break;
+	case 5: //DEBUG
+		led_color_data[1][0] = 255; //G
+		led_color_data[1][1] = 255; //R
+		led_color_data[1][2] = 0; //B
+		break;
+
+	}
+
+	led_update();
+}
+
+void debug_led(int type) {
+	switch (type) {
+	// JUNCTION INDICATORS
+	/*
+	 0 - No junction
+	 1 - End of the line
+	 2 - Cross junction
+	 3 - Left turn (90 degrees)
+	 4 - Right turn (90 degrees)
+	 5 - T junction Left (90 degrees)
+	 6 - T junction Right (90 degrees)
+	 7 - T junction Straight
+	 8 - Y junction
+	 9 - Box placement junction
+	 */
+	case 16: //DEBUG: NO JUNCTION : Color - BLACK | Tower - BLACK
+		led_color_data[0][0] = 0; //G
+		led_color_data[0][1] = 0; //R
+		led_color_data[0][2] = 0; //B
+
+		led_color_data[1][0] = 0; //G
+		led_color_data[1][1] = 0; //R
+		led_color_data[1][2] = 0; //B
+		break;
+	case 17: //DEBUG: END OF LINE : Color - BLACK | Tower - RED
+		led_color_data[0][0] = 0; //G
+		led_color_data[0][1] = 0; //R
+		led_color_data[0][2] = 0; //B
+
+		led_color_data[1][0] = 0; //G
+		led_color_data[1][1] = 255; //R
+		led_color_data[1][2] = 0; //B
+		break;
+	case 18: //DEBUG: CROSS JUNCTION : Color - BLACK | Tower - GREEN
+		led_color_data[0][0] = 0; //G
+		led_color_data[0][1] = 0; //R
+		led_color_data[0][2] = 0; //B
+
+		led_color_data[1][0] = 255; //G
+		led_color_data[1][1] = 0; //R
+		led_color_data[1][2] = 0; //B
+		break;
+	case 19: //DEBUG: LEFT TURN : Color - BLACK | Tower - BLUE
+		led_color_data[0][0] = 0; //G
+		led_color_data[0][1] = 0; //R
+		led_color_data[0][2] = 0; //B
+
+		led_color_data[1][0] = 0; //G
+		led_color_data[1][1] = 0; //R
+		led_color_data[1][2] = 255; //B
+		break;
+	case 20: //DEBUG: RIGHT TURN : Color - RED | Tower - BLACK
+		led_color_data[0][0] = 0; //G
+		led_color_data[0][1] = 255; //R
+		led_color_data[0][2] = 0; //B
+
+		led_color_data[1][0] = 0; //G
+		led_color_data[1][1] = 0; //R
+		led_color_data[1][2] = 0; //B
+		break;
+	case 21: //DEBUG: T JUNCTION LEFT : Color - RED | Tower - RED
+		led_color_data[0][0] = 0; //G
+		led_color_data[0][1] = 255; //R
+		led_color_data[0][2] = 0; //B
+
+		led_color_data[1][0] = 0; //G
+		led_color_data[1][1] = 255; //R
+		led_color_data[1][2] = 0; //B
+		break;
+	case 22: //DEBUG: T JUNCTION RIGHT : Color - RED | Tower - GREEN
+		led_color_data[0][0] = 0; //G
+		led_color_data[0][1] = 255; //R
+		led_color_data[0][2] = 0; //B
+
+		led_color_data[1][0] = 255; //G
+		led_color_data[1][1] = 0; //R
+		led_color_data[1][2] = 0; //B
+		break;
+	case 23: //DEBUG: T JUNCTION STRAIGHT : Color - RED | Tower - BLUE
+		led_color_data[0][0] = 0; //G
+		led_color_data[0][1] = 255; //R
+		led_color_data[0][2] = 0; //B
+
+		led_color_data[1][0] = 0; //G
+		led_color_data[1][1] = 0; //R
+		led_color_data[1][2] = 255; //B
+		break;
+	case 24: //DEBUG: Y JUNCTION : Color - GREEN | Tower - BLACK
+		led_color_data[0][0] = 255; //G
+		led_color_data[0][1] = 0; //R
+		led_color_data[0][2] = 0; //B
+
+		led_color_data[1][0] = 0; //G
+		led_color_data[1][1] = 0; //R
+		led_color_data[1][2] = 0; //B
+		break;
+	case 25: //DEBUG:BOX PLACEMENT AREA : Color - GREEN | Tower - RED
+		led_color_data[0][0] = 255; //G
+		led_color_data[0][1] = 0; //R
+		led_color_data[0][2] = 0; //B
+
+		led_color_data[1][0] = 0; //G
+		led_color_data[1][1] = 255; //R
+		led_color_data[1][2] = 0; //B
+		break;
 	}
 	led_update();
 }

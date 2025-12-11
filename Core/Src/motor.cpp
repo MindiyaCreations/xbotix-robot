@@ -5,6 +5,7 @@
 #include "motor.h"
 #include "sensor.h"
 #include "task3.h"
+#include "fastled.h"
 
 using namespace std;
 
@@ -289,8 +290,7 @@ void turn_right_180(int isMoveForward) {
 	turn_right_encoder(RIGHT_L_180_ENCODER_COUNT, RIGHT_R_180_ENCODER_COUNT);
 }
 
-
-void turn_left_cutom(int left_cnt,int right_cnt,int forward_cnt) {
+void turn_left_cutom(int left_cnt, int right_cnt, int forward_cnt) {
 	if (forward_cnt > 0) {
 		move_forward(forward_cnt);
 		HAL_Delay(500);
@@ -298,7 +298,7 @@ void turn_left_cutom(int left_cnt,int right_cnt,int forward_cnt) {
 	turn_left_encoder(left_cnt, right_cnt);
 }
 
-void turn_right_cutom(int left_cnt,int right_cnt,int forward_cnt) {
+void turn_right_cutom(int left_cnt, int right_cnt, int forward_cnt) {
 	if (forward_cnt > 0) {
 		move_forward(forward_cnt);
 		HAL_Delay(500);
@@ -307,9 +307,9 @@ void turn_right_cutom(int left_cnt,int right_cnt,int forward_cnt) {
 }
 
 void turn_left_90_wall(int isMoveForward) {
-	move_foward_wall_in_lane(1, 1);
-	buzzer(1);
-	HAL_Delay(500);
+//	move_foward_wall_in_lane(1, 1);
+//	buzzer(1);
+//	HAL_Delay(500);
 	if (isMoveForward) {
 		move_forward_wall(FORWARD_90_WALL_ENCODER_COUNT);
 		buzzer(2);
@@ -317,10 +317,10 @@ void turn_left_90_wall(int isMoveForward) {
 	}
 	turn_left_encoder(LEFT_L_90_ENCODER_COUNT, LEFT_R_90_ENCODER_COUNT);
 	HAL_Delay(500);
-	move_foward_wall_in_lane(1, 0);
-	buzzer(1);
-	HAL_Delay(500);
-	if (isMoveForward) {
+	if (isMoveForward == 2) {
+//			move_foward_wall_in_lane(1, 0);
+//			buzzer(1);
+		HAL_Delay(500);
 		move_forward_wall(FORWARD_90_WALL_AFTER_ENCODER_COUNT);
 		buzzer(2);
 		HAL_Delay(500);
@@ -328,20 +328,20 @@ void turn_left_90_wall(int isMoveForward) {
 }
 
 void turn_right_90_wall(int isMoveForward) {
-	move_foward_wall_in_lane(0, 1);
-	buzzer(1);
-	HAL_Delay(500);
+//	move_foward_wall_in_lane(0, 1);
+//	buzzer(1);
+//	HAL_Delay(500);
 	if (isMoveForward) {
 		move_forward_wall(FORWARD_90_WALL_ENCODER_COUNT);
 		buzzer(2);
 		HAL_Delay(500);
 	}
 	turn_right_encoder(RIGHT_L_90_ENCODER_COUNT, RIGHT_R_90_ENCODER_COUNT);
-	HAL_Delay(500);
-	move_foward_wall_in_lane(0, 0);
-	buzzer(1);
-	HAL_Delay(500);
-	if (isMoveForward) {
+	if (isMoveForward == 2) {
+		HAL_Delay(500);
+//		move_foward_wall_in_lane(0, 0);
+//		buzzer(1);
+//		HAL_Delay(500);
 		move_forward_wall(FORWARD_90_WALL_AFTER_ENCODER_COUNT);
 		buzzer(2);
 		HAL_Delay(500);

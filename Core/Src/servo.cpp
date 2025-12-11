@@ -72,7 +72,7 @@ void arm(int mode) {
 	//43 - battery lifting level
 
 	map<int, int> mode_to_value = { { 0, 290 }, { 10, 13 }, { 20, -15 },
-			{ 21, 300 }, { 22, 290 }, { 30, 39 }, { 31, 300 }, { 40, 80 }, { 41,
+			{ 21, 300 }, { 22, 290 }, { 30, 60 }, { 31, 300 }, { 40, 80 }, { 41,
 					200 }, { 42, 170 }, {43, 185} };
 
 	if (mode_to_value.find(mode) == mode_to_value.end()) {
@@ -116,7 +116,7 @@ void box_lock(int mode) {
 void ball_feeder(int mode) {
 	//0 - block (reset)
 	//1 - pass ball
-	int val[2] = { 25, 180 };
+	int val[2] = { 24, 180 };
 	if (mode == 1) {
 		for (int i = val[0]; i < val[1]; i++) {
 			TIM4->CCR1 = 1804 + (1804 * i / 180);

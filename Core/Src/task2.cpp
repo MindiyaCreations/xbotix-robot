@@ -124,8 +124,9 @@ void task2() {
 			continue;
 		}
 
-		if ((state == 1 || state == 2) && (get_front_distance() < 10)) {
+		if ((state == 1 || state == 2) && (get_front_distance() < 50)) {
 //			if ((state == 1 || state == 2) && (junction == 2)) {
+			front_align_object_line_follow(40, 5, 0);
 			task2_get_color();
 			turn_left_180(0);
 

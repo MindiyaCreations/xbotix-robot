@@ -185,6 +185,7 @@ void task4_ball_shoot() {
 	run_esc(0);
 	HAL_Delay(1000);
 	ball_feeder(0);
+	HAL_Delay(1000);
 	ball_feeder(1);
 	HAL_Delay(2000);
 	run_esc(1);
@@ -192,30 +193,41 @@ void task4_ball_shoot() {
 
 void task4_return_robot() {
 	task4_oled_state(7);
-	sweep_pos -= sweep_range;
-	int initialLeftPos = encoder(true);
-	int initialRightPos = encoder(false);
+//	sweep_pos -= sweep_range;
+//	int initialLeftPos = encoder(true);
+//	int initialRightPos = encoder(false);
+//
+//	while (abs(encoder(true) - initialLeftPos) < abs(sweep_pos)
+//			&& abs(encoder(false) - initialRightPos) < abs(sweep_pos)) {
+//		if (sweep_pos < 0)
+//			run(-MOTOR_L_MIN, MOTOR_R_MIN);
+//		else
+//			run(MOTOR_L_MIN, -MOTOR_R_MIN);
+//	}
+//	stop_motors();
 
-	while (abs(encoder(true) - initialLeftPos) < abs(sweep_pos)
-			&& abs(encoder(false) - initialRightPos) < abs(sweep_pos)) {
-		if (sweep_pos < 0)
-			run(-MOTOR_L_MIN, MOTOR_R_MIN);
-		else
-			run(MOTOR_L_MIN, -MOTOR_R_MIN);
+	switch(basket){
+	case 0://A
+		turn_left_cutom(2475,2475,0);
+//		turn_left_45(0);
+//		turn_left_90(0);
+		break;
+	case 1://B
+		turn_right_cutom(2475,2475,0);
+//		turn_right_45(0);
+//		turn_right_90(0);
+		break;
+	case 2://C
+		turn_left_cutom(825,825,0);
+//		turn_right_45(0);
+//		turn_left_90(0);
+		break;
+	case 3://D
+		turn_right_cutom(825,825,0);
+//		turn_left_45(0);
+//		turn_right_90(0);
+		break;
 	}
-	stop_motors();
-
-	if (basket == 1 && basket == 2) //B,C
-		turn_right_45(0);
-	else
-		//A,D
-		turn_left_45(0);
-
-	if (basket % 2 == 0) //A,C
-		turn_left_90(0);
-	else
-		//B,D
-		turn_right_90(0);
 
 	stop_motors();
 	move_backward(800); // Get to the center
@@ -270,9 +282,9 @@ void task4() {
 			continue;
 		}
 
-		while (state == 3 && junction == 2) {
-			sensor_reading = get_line_sensors();
-			junction = get_junction_type(sensor_reading);
+		while (state == 3 && L == 1 && R == 1) {
+			L = get_ir_left();
+			R = get_ir_right();
 			run(MOTOR_L_NORMAL, MOTOR_R_NORMAL);
 		}
 

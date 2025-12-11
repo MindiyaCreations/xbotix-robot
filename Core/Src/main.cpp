@@ -189,7 +189,7 @@ int main(void) {
 	/* Infinite loop */
 	/* USER CODE BEGIN WHILE */
 
-	int page = 5, type = 0, isKp = 1, tower_color = 0, servo_id = 0,
+	int page = 1, type = 0, isKp = 1, tower_color = 0, servo_id = 0,
 			servo_test_val = 300;
 	float z_rotation = 0.0;
 	int z_rotation_init = 1;
@@ -217,6 +217,7 @@ int main(void) {
 				task5();
 				break;
 			case 1: // Task 1
+				task1();
 				break;
 			case 2: // Task 2
 				task2();

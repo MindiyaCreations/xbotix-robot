@@ -265,12 +265,12 @@ void task5_grab_battery(int isModeLeft) {
 				move_forward(400);
 				HAL_Delay(500);
 				if (sub_state % 2 == 1) {
-					turn_left_cutom(2100, 2100, 1200);
+					turn_left_cutom(2200, 2200, 1350);
 				} else {
-					turn_right_cutom(2100, 2100, 1200);
+					turn_right_cutom(2200, 2200, 1350);
 				}
 				HAL_Delay(500);
-				move_backward(700);
+				move_backward(1000);
 				HAL_Delay(500);
 				sub_state += 2;
 			} else if (sub_state == 7 || sub_state == 8) { // Return to the end of the Arc
@@ -306,7 +306,6 @@ void task5_grab_battery(int isModeLeft) {
 
 			stop_motors();
 			task5_oled_state();
-			buzzer(sub_state);
 		}
 
 		if ((sub_state == 5 || sub_state == 6)
