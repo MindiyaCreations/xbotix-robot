@@ -6,7 +6,7 @@ using namespace std;
 
 static int saved_gripper = 0;
 static int saved_arm = 0;
-static int esc_speed = 85;
+extern int task_4_ball_shoot_speed;
 
 int angle_pwm(int angle) {
 	return 1804 + (1804 * angle / 180);
@@ -18,12 +18,12 @@ int pwm_angle(int pwm) {
 
 void run_esc(int mode) {
 	if (mode == 0) {
-		for (int i = 0; i < esc_speed; i++) {
+		for (int i = 0; i < task_4_ball_shoot_speed; i++) {
 			TIM3->CCR4 = 1804 + (1804 * i / 180);
 			HAL_Delay(4);
 		}
 	} else if (mode == 1) {
-		for (int i = esc_speed; i >= 0; i--) {
+		for (int i = task_4_ball_shoot_speed; i >= 0; i--) {
 			TIM3->CCR4 = 1804 + (1804 * i / 180);
 			HAL_Delay(4);
 		}
@@ -171,7 +171,7 @@ int servo_test_get_cur(int id) {
 		return pwm_angle(TIM4->CCR2);
 		break;
 	case 5: // ESC
-		return esc_speed;
+		return task_4_ball_shoot_speed;
 		break;
 	}
 }

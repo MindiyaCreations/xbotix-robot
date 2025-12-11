@@ -25,6 +25,9 @@ static int sensor_reading = 0;
 static int junction = 0;
 static int junction_cat = 0;
 
+extern int task_1_arc_crosses;
+int arc_crosses_cnt = 0;
+
 #define JUNCTION_DETECTION_FORWARD 1200
 
 void task1_oled_init() {
@@ -47,7 +50,7 @@ void task1_oled_state() {
 	snprintf(msg_buffer, 20, "Task 3 | %d", state);
 	ssd1306_WriteString(msg_buffer, Font_11x18, White);
 	ssd1306_SetCursor(2, 18);
-	snprintf(msg_buffer, 20, "%d", junction_cat);
+	snprintf(msg_buffer, 20, "%d %d", junction_cat, arc_crosses_cnt);
 	ssd1306_WriteString(msg_buffer, Font_11x18, White);
 
 	ssd1306_SetCursor(2, 36);
@@ -163,18 +166,18 @@ void task1_unload_box(int debug) {
 
 int get_junction_category(int junction_type) {
 	/*
-	Types of junctions that can exist:
-	0 - No junction
-	1 - End of the line
-	2 - Cross junction
-	3 - Left turn (90 degrees)
-	4 - Right turn (90 degrees)
-	5 - T junction Left (90 degrees)
-	6 - T junction Right (90 degrees)
-	7 - T junction Straight
-	8 - Y junction
-	9 - Box placement junction
-	*/
+	 Types of junctions that can exist:
+	 0 - No junction
+	 1 - End of the line
+	 2 - Cross junction
+	 3 - Left turn (90 degrees)
+	 4 - Right turn (90 degrees)
+	 5 - T junction Left (90 degrees)
+	 6 - T junction Right (90 degrees)
+	 7 - T junction Straight
+	 8 - Y junction
+	 9 - Box placement junction
+	 */
 
 	// Get special types to handle
 	if (junction_type == 1) {
@@ -206,7 +209,7 @@ int get_junction_category(int junction_type) {
 		}
 	}
 	// Remaining types: Y junction No junction
-	if(junction_type == 8){
+	if (junction_type == 8) {
 		return 8; // Y junction
 	}
 
@@ -245,16 +248,16 @@ std::string wrap_decisions(std::string decisions_list) {
 	int wrapped_length = 0;
 	int cur_ind = 0;
 
-	while(true) {
-		if(decisions_list[wrapped_length-1] == 'B') {
+	while (true) {
+		if (decisions_list[wrapped_length - 1] == 'B') {
 			wrapped_length -= 1;
-			wrapped[wrapped_length-1] = substitiute_decision(
-				wrapped[wrapped_length-1] + "B" + decisions_list[cur_ind]
-			);
+			wrapped[wrapped_length - 1] = substitiute_decision(
+					wrapped[wrapped_length - 1] + "B"
+							+ decisions_list[cur_ind]);
 			cur_ind += 1;
-		}
-		else {
-			if(cur_ind >= decisions_list.length()) break;
+		} else {
+			if (cur_ind >= decisions_list.length())
+				break;
 			wrapped[wrapped_length] = decisions_list[cur_ind];
 			wrapped_length += 1;
 		}
@@ -262,40 +265,49 @@ std::string wrap_decisions(std::string decisions_list) {
 }
 
 void task1() {
-	task1_oled_init();
-	buzzer(1);
 	task_1_f_box = 0;
 	state = 0;
+	arc_crosses_cnt = 0;
+	task1_oled_init();
 	/*
-	State values
-	0: Initial (no boxes have been collected)
-	1: First box collected
-	2: Second box collected
-	3: Entered the circle
-	4: At first box placement point
-	5: First box placed, returning to line
-	6: Reached second box placement point
-	7: Second box placed, returning to the T junction in the circle
-	8: At the exit of the circle; Turn right and move along the curve
-	9: Exit the circle; Turn left to rejoin the main line
-	*/
+	 State values
+	 0: Initial (no boxes have been collected)
+	 1: First box collected
+	 2: Second box collected
+	 3: Entered the circle
+	 4: At first box placement point
+	 5: First box placed, returning to line
+	 6: Reached second box placement point
+	 7: Second box placed, returning to the T junction in the circle
+	 8: At the exit of the circle; Turn right and move along the curve
+	 9: Exit the circle; Turn left to rejoin the main line
+	 */
 	while (true) {
 		sensor_reading = get_line_sensors();
 		junction = get_junction_type(sensor_reading);
 		junction_cat = get_junction_category(junction);
 
-
 		// Navigation based on left-hand rule and right-hand rule
 		if (state <= 2) {
 			debug_led(junction_cat + 16);
 			task1_oled_state();
+			if (junction_cat == 2 && state == 2) {
+				arc_crosses_cnt += 1;
+				if (arc_crosses_cnt > task_1_arc_crosses) {
+					move_forward(1000);
+					state = 3;
+					continue;
+				}
+			}
 			// Implement left rule and right rule
 			if (junction_cat == 4) { // Right turn
-				turn_right_cutom(RIGHT_L_90_ENCODER_COUNT, RIGHT_R_90_ENCODER_COUNT, FORWARD_90_ENCODER_COUNT - JUNCTION_DETECTION_FORWARD);
+				turn_right_cutom(RIGHT_L_90_ENCODER_COUNT,
+						RIGHT_R_90_ENCODER_COUNT,
+						FORWARD_90_ENCODER_COUNT - JUNCTION_DETECTION_FORWARD);
 //				turn_right_90(1);
 				HAL_Delay(500);
 				sensor_reading = get_line_sensors();
-				while(sensor_reading == 255){
+				while (sensor_reading == 255) {
 					sensor_reading = get_line_sensors();
 					run(MOTOR_L_NORMAL, -MOTOR_R_NORMAL);
 				}
@@ -304,25 +316,27 @@ void task1() {
 				junction_types += "4";
 				continue;
 			}
-			if (junction_cat == 6){ // Move Forward
+			if (junction_cat == 6) { // Move Forward
 				decisions += "F";
 				junction_types += "6";
 				continue;
 			}
-			if (junction_cat == 8){ // Y junction
+			if (junction_cat == 8) { // Y junction
 				// Prefer Left
 				// Turn left 60 degrees
 				decisions += "L";
 				junction_types += "8";
 				continue;
 			}
-			if (junction_cat != 0 && junction_cat != 1 && junction_cat != 9){
+			if (junction_cat != 0 && junction_cat != 1 && junction_cat != 9) {
 				// Left rule
-				turn_left_cutom(LEFT_L_90_ENCODER_COUNT, LEFT_R_90_ENCODER_COUNT, FORWARD_90_ENCODER_COUNT - JUNCTION_DETECTION_FORWARD);
+				turn_left_cutom(LEFT_L_90_ENCODER_COUNT,
+						LEFT_R_90_ENCODER_COUNT,
+						FORWARD_90_ENCODER_COUNT - JUNCTION_DETECTION_FORWARD);
 //				turn_left_90(1);
 				HAL_Delay(500);
 				sensor_reading = get_line_sensors();
-				while(sensor_reading == 255){
+				while (sensor_reading == 255) {
 					sensor_reading = get_line_sensors();
 					run(-MOTOR_L_NORMAL, MOTOR_R_NORMAL);
 				}
@@ -335,7 +349,7 @@ void task1() {
 
 		// End of the line
 //		if (junction == 1 && abs(get_error()) < 300) {
-			if (junction == 1) {
+		if (junction == 1) {
 			stop_motors();
 			turn_left_180(0);
 			HAL_Delay(500);
@@ -347,7 +361,7 @@ void task1() {
 
 		// Box detected and need to collect box
 		if (get_front_distance() < 90) {
-			if(state > 2){
+			if (state > 2) {
 				// --- ERROR: BOX DETECTED WHEN THE ROBOT THINKS THAT IT IS INSIDE THE CIRCLE ---
 			}
 			stop_motors();
@@ -364,15 +378,15 @@ void task1() {
 		}
 
 		// Entering the circle
-		if (state == 2 && junction == 2 && get_ir_left() && get_ir_right()) {
-			move_forward(100);
-			sensor_reading = get_line_sensors();
-			junction = get_junction_type(sensor_reading);
-			if (junction != 1) {
-				state = 3;
-				continue;
-			}
-		}
+//		if (state == 2 && junction == 2 && get_ir_left() && get_ir_right()) {
+//			move_forward(100);
+//			sensor_reading = get_line_sensors();
+//			junction = get_junction_type(sensor_reading);
+//			if (junction != 1) {
+//				state = 3;
+//				continue;
+//			}
+//		}
 
 		// T junction at box placement point
 		if (state == 3 && junction == 2) {
@@ -443,7 +457,4 @@ void task1() {
 		task1_oled_state();
 	}
 }
-
-
-
 

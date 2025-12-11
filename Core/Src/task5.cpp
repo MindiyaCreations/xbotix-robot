@@ -17,6 +17,8 @@ static int collected = 0;
 static int sensor_reading = 0;
 static int junction = 0;
 
+extern int task_5_bat_grab_dir;
+
 void task5_check_battery(int debug) {
 	// Get the arm to normal position
 	arm(0);
@@ -351,31 +353,31 @@ void task5_grab_battery(int isModeLeft) {
 
 void task5() {
 	task5_oled_init();
-	buzzer(5);
+	state = 0;
 	while (true) {
 		sensor_reading = get_line_sensors();
 		junction = get_junction_type(sensor_reading);
 
 		if (junction == 3 && state != 7) {
 			turn_left_90(1);
-			if (state == 3){
+			if (state == 3) {
 				state = 4;
-			}else if(state == 4){
+			} else if (state == 4) {
 				move_backward(500);
 			}
 			continue;
 		} else if (junction == 4 && state != 7) {
 			turn_right_90(1);
-			if (state == 3){
+			if (state == 3) {
 				state = 4;
-			}else if(state == 4){
+			} else if (state == 4) {
 				move_backward(500);
 			}
 			continue;
 		}
 
 		if (state == 0 && junction == 2) {
-			if (get_button(4)) {
+			if (task_5_bat_grab_dir == 0) {
 				turn_left_90(1);
 				task5_grab_battery(1);
 				state = 1;
@@ -389,7 +391,7 @@ void task5() {
 
 			if (collected == 0) {
 				move_forward(1200);
-				if (get_button(4)) {
+				if (task_5_bat_grab_dir == 0) {
 					task5_grab_battery(0);
 					state = 2;
 					task5_oled_state();
@@ -471,5 +473,6 @@ void task5() {
 		line_follow_move(sensor_reading, 1);
 	}
 	stop_motors();
+	buzzer(2);
 }
 

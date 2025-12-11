@@ -96,10 +96,9 @@ void task2_get_color() {
 }
 
 void task2() {
-	task2_oled_init();
-	buzzer(2);
 	collected = 0;
 	state = 0;
+	task2_oled_init();
 	while (true) {
 		int sensor_reading = get_line_sensors();
 		int junction = get_junction_type(sensor_reading);

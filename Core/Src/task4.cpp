@@ -73,6 +73,9 @@ void task4_oled_state(int id) {
 	case 7:
 		snprintf(msg_buffer, 20, "GO TO CENTER");
 		break;
+	case 8:
+		snprintf(msg_buffer, 20, "GO TO Task 5");
+		break;
 	}
 	ssd1306_WriteString(msg_buffer, Font_11x18, White);
 	ssd1306_UpdateScreen();
@@ -236,8 +239,8 @@ void task4_return_robot() {
 }
 
 void task4() {
+	state = 0;
 	task4_oled_init();
-	buzzer(4);
 	task4_math();
 	task4_oled_state(0);
 	while (true) {
@@ -301,5 +304,24 @@ void task4() {
 
 		line_follow_move(sensor_reading, 0);
 	}
+
+	task4_oled_state(8);
+
+	// Task 4 - 5 line follow
+	while(true){
+		int sensor_reading = get_line_sensors();
+		int junction = get_junction_type(sensor_reading);
+
+		if(junction == 2){
+			break;
+		} else if (junction == 3) {
+			turn_left_90(1);
+			continue;
+		} else if (junction == 4) {
+			turn_right_90(1);
+			continue;
+		}
+	}
+
 	stop_motors();
 }

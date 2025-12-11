@@ -252,14 +252,12 @@ void update_raw_sensor_values() {
 }
 
 void task3() {
-	task3_oled_init();
-	buzzer(3);
-
 	int is_left_open = 0, is_right_open = 0;
 	collected = 0;
 	is_stopped_debug = 0;
 	state = 0;
 
+	task3_oled_init();
 	while (true) {
 		left = (WALL_ALPHA * get_left_distance()) + ((1 - WALL_ALPHA) * left);
 		right = (WALL_ALPHA * get_right_distance())
@@ -418,13 +416,11 @@ void task3() {
 		}
 		// Completely out of the maze
 		if (state == 7) {
-			tower_led(2);
 			if (get_ir_left() == 0 || get_ir_right() == 0)
 				break;
 		}
 
 		wall_follow_move(left, right);
 	}
-	tower_led(1);
 	stop_motors();
 }

@@ -106,10 +106,10 @@ void print_page(int page) {
 	ssd1306_SetCursor(2, 0);
 	switch (page) {
 	case 0:
-		snprintf(msg_buffer, 20, "Start");
+		snprintf(msg_buffer, 20, "Config");
 		break;
 	case 1:
-		snprintf(msg_buffer, 20, "Task 1");
+		snprintf(msg_buffer, 20, "Start");
 		break;
 	case 2:
 		snprintf(msg_buffer, 20, "Task 2");
@@ -124,25 +124,25 @@ void print_page(int page) {
 		snprintf(msg_buffer, 20, "Task 5");
 		break;
 	case 6:
-		snprintf(msg_buffer, 20, "Sensor");
+		snprintf(msg_buffer, 20, "Task 1 Only");
 		break;
 	case 7:
-		snprintf(msg_buffer, 20, "Turns");
+		snprintf(msg_buffer, 20, "Task 2 Only");
 		break;
 	case 8:
-		snprintf(msg_buffer, 20, "ESC");
+		snprintf(msg_buffer, 20, "Task 3 Only");
 		break;
 	case 9:
-		snprintf(msg_buffer, 20, "Gripper");
+		snprintf(msg_buffer, 20, "Task 4 Only");
 		break;
 	case 10:
-		snprintf(msg_buffer, 20, "Arm");
+		snprintf(msg_buffer, 20, "Task 5 Only");
 		break;
 	case 11:
-		snprintf(msg_buffer, 20, "Box");
+		snprintf(msg_buffer, 20, "Sensor");
 		break;
 	case 12:
-		snprintf(msg_buffer, 20, "Ball Feeder");
+		snprintf(msg_buffer, 20, "Turns");
 		break;
 	case 13:
 		snprintf(msg_buffer, 20, "Motor 500");
@@ -185,14 +185,41 @@ void print_page(int page) {
 		break;
 	}
 
-	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+	ssd1306_WriteString(msg_buffer, Font_11x18, White);
 
-	ssd1306_SetCursor(2, 10);
+	ssd1306_SetCursor(2, 18);
 	snprintf(msg_buffer, 20, "Press Red - Conti");
 	ssd1306_WriteString(msg_buffer, Font_6x8, White);
 
-	ssd1306_SetCursor(2, 20);
+	ssd1306_SetCursor(2, 28);
 	snprintf(msg_buffer, 20, "Press Blue - Next");
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_UpdateScreen();
+}
+
+void print_config_page(int id, int task_1_arc_crosses,
+		int task_4_ball_shoot_speed, int task_5_bat_grab_dir) {
+	ssd1306_Fill(Black);
+	char msg_buffer[20];
+	ssd1306_SetCursor(2, 0);
+	snprintf(msg_buffer, 20, "Config Page");
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 10);
+	snprintf(msg_buffer, 20,
+			((id == 0) ? "o Task 1 Cross %d" : "Task 1 Cross %d"),
+			task_1_arc_crosses);
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 20);
+	snprintf(msg_buffer, 20, ((id == 1) ? "o Ball shoot %d" : "Ball shoot %d"),
+			task_4_ball_shoot_speed);
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 30);
+	snprintf(msg_buffer, 20, ((id == 2) ? "o Battery %c" : "Battery %c"),
+			(task_5_bat_grab_dir == 0) ? 'L' : 'R');
 	ssd1306_WriteString(msg_buffer, Font_6x8, White);
 
 	ssd1306_UpdateScreen();
@@ -252,12 +279,12 @@ void print_tuning(float Kp, float Kd, int isKp, int sensor_reading, int error) {
 	ssd1306_WriteString(msg_buffer, Font_6x8, White);
 
 	ssd1306_SetCursor(2, 10);
-	snprintf(msg_buffer, 20, (isKp ? "Kp %d.%d" : "o Kp %d.%d"), int(Kp),
+	snprintf(msg_buffer, 20, ((isKp == 0) ? "o Kp %d.%d" : "Kp %d.%d"), int(Kp),
 			int(int(Kp * 10) % 10));
 	ssd1306_WriteString(msg_buffer, Font_6x8, White);
 
 	ssd1306_SetCursor(2, 20);
-	snprintf(msg_buffer, 20, ((isKp == 0) ? "Kd %d.%d" : "o Kd %d.%d"), int(Kd),
+	snprintf(msg_buffer, 20, ((isKp == 1) ? "o Kd %d.%d" : "Kd %d.%d"), int(Kd),
 			int(int(Kd * 10) % 10));
 	ssd1306_WriteString(msg_buffer, Font_6x8, White);
 

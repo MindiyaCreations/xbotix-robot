@@ -100,6 +100,10 @@ int task_2_arr[3] = { 0, 0, 0 };
 int task_3_green_cnt = 0;
 int task_3_ball_order[5] = { 0, 0, 0, 0, 0 };
 
+int task_1_arc_crosses = 0;
+int task_4_ball_shoot_speed = 85;
+int task_5_bat_grab_dir = 0; // 0 - Left | 1 - Right
+
 float Ax, Ay, Az;
 float Gx, Gy, Gz;
 int Accel_X_RAW, Accel_Y_RAW, Accel_Z_RAW;
@@ -190,7 +194,7 @@ int main(void) {
 	/* USER CODE BEGIN WHILE */
 
 	int page = 1, type = 0, isKp = 1, tower_color = 0, servo_id = 0,
-			servo_test_val = 300;
+			servo_test_val = 300, config_page;
 	float z_rotation = 0.0;
 	int z_rotation_init = 1;
 	print_page(page);
@@ -207,37 +211,99 @@ int main(void) {
 		if (get_button(1)) { //Red
 			switch (page) {
 			case 0: // All
+				config_page = 0;
+				print_config_page(config_page, task_1_arc_crosses,
+						task_4_ball_shoot_speed, task_5_bat_grab_dir);
+				while (get_button(2) == 0 || get_button(3) == 0) {
+					if (get_button(1)) {
+						config_page = (config_page + 1) % 2;
+					}
+					if (get_button(3)) {
+						switch (config_page) {
+						case 0:
+							task_1_arc_crosses += 1;
+							break;
+						case 1:
+							task_4_ball_shoot_speed = min(
+									task_4_ball_shoot_speed + 1, 180);
+							break;
+						case 2:
+							task_5_bat_grab_dir = (task_5_bat_grab_dir + 1) % 2;
+							break;
+						}
+					}
+					if (get_button(2)) {
+						switch (config_page) {
+						case 0:
+							task_1_arc_crosses = max(task_1_arc_crosses - 1, 0);
+							break;
+						case 1:
+							task_4_ball_shoot_speed = max(
+									task_4_ball_shoot_speed - 1, 0);
+							break;
+						case 2:
+							task_5_bat_grab_dir = (task_5_bat_grab_dir + 1) % 2;
+							break;
+						}
+					}
+
+					print_config_page(config_page, task_1_arc_crosses,
+							task_4_ball_shoot_speed, task_5_bat_grab_dir);
+
+				}
+				print_page(page);
+				break;
+			case 1: // Task 1
 				while (get_ir_left() == 1 || get_ir_right() == 1) {
 					runL(MOTOR_L_MIN);
 					runR(MOTOR_R_MIN);
 				}
+				task1();
 				task2();
 				task3();
 				task4();
 				task5();
 				break;
-			case 1: // Task 1
-				task1();
-				break;
 			case 2: // Task 2
 				task2();
+				task3();
+				task4();
+				task5();
 				break;
 			case 3: // Task 3
 				task3();
+				task4();
+				task5();
 				break;
 			case 4: // Task 4
 				task4();
+				task5();
 				break;
 			case 5: // Task 5
 				task5();
 				break;
-			case 6: // Sensor Page
+			case 6: // Task 1 Only
+				task1();
+				break;
+			case 7: // Task 2 Only
+				task2();
+				break;
+			case 8: // Task 3 Only
+				task3();
+				break;
+			case 9: // Task 4 Only
+				task4();
+				break;
+			case 10: // Task 5 Only
+				task5();
+				break;
+			case 11: // Sensor Page
 				while (get_button(2) == 0 || get_button(3) == 0) {
 					print_sensor();
 				}
 				print_page(page);
 				break;
-			case 7: // Motor Turns
+			case 12: // Motor Turns
 				type = 0;
 				while (get_button(3) == 0) {
 					if (get_button(2)) {
@@ -269,67 +335,6 @@ int main(void) {
 					}
 				}
 				print_page(page);
-				break;
-			case 8: // ESC
-				run_esc(0);
-				HAL_Delay(3000);
-				run_esc(1);
-				break;
-			case 9: // GRIPPER
-				gripper(0);
-				gripper(10);
-				buzzer(1);
-				HAL_Delay(3000);
-				gripper(0);
-				gripper(20);
-				buzzer(2);
-				HAL_Delay(3000);
-				gripper(0);
-				gripper(30);
-				buzzer(3);
-				break;
-			case 10: // ARM
-				arm(0);
-				arm(10);
-				buzzer(1);
-				HAL_Delay(1000);
-				arm(11);
-				HAL_Delay(1000);
-				arm(12);
-				HAL_Delay(1000);
-				arm(0);
-				HAL_Delay(1000);
-				arm(20);
-				buzzer(2);
-				HAL_Delay(1000);
-				arm(0);
-				HAL_Delay(1000);
-				arm(30);
-				buzzer(3);
-				HAL_Delay(1000);
-				arm(31);
-				HAL_Delay(1000);
-				arm(32);
-				HAL_Delay(1000);
-				arm(0);
-				HAL_Delay(1000);
-				arm(40);
-				buzzer(4);
-				HAL_Delay(1000);
-				arm(41);
-				HAL_Delay(1000);
-				arm(42);
-				HAL_Delay(1000);
-				arm(0);
-				break;
-			case 11: // BOX
-				box_lock(0);
-				HAL_Delay(3000);
-				box_lock(1);
-				break;
-			case 12: // BALL FEEDER
-				ball_feeder(0);
-				ball_feeder(1);
 				break;
 			case 13: // MOTOR 500
 				run(500, 500);
@@ -418,8 +423,9 @@ int main(void) {
 						change_wall(isKp, -0.1);
 					}
 
-					print_tuning_wall(get_Kp_wall(), get_Kd_wall(), get_Kp_angle_wall(), isKp, left,
-							right, get_error_wall(), get_l_wall_following(),
+					print_tuning_wall(get_Kp_wall(), get_Kd_wall(),
+							get_Kp_angle_wall(), isKp, left, right,
+							get_error_wall(), get_l_wall_following(),
 							get_r_wall_following());
 				}
 				print_page(page);
@@ -465,7 +471,7 @@ int main(void) {
 							while (get_button(4)) {
 							}
 						}
-					}else{
+					} else {
 						servo_test(servo_id, servo_test_val);
 					}
 
