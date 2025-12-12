@@ -15,7 +15,11 @@ void print_gyro(float Ax, float Ay, float Az, float Gx, float Gy, float Gz,
 void print_gyro_raw(int Ax, int Ay, int Az, int Gx, int Gy, int Gz,
 		float z_rotation);
 void print_servo_test(int id, int val);
-void print_config_page(int id, int task_1_arc_crosses, int task_2_color_lit_tresh,
-		int task_4_ball_shoot_speed, int task_5_bat_grab_dir);
+void print_config_page(int id, int task_1_arc_crosses,
+		int task_2_color_lit_tresh, int task_4_ball_shoot_speed,
+		int task_5_bat_grab_dir, int FORWARD_90_WALL_ENCODER_COUNT,
+		int FORWARD_90_WALL_AFTER_ENCODER_COUNT,
+		int FORWARD_90_WALL_ENCODER_COUNT_SUBLANE,
+		int FORWARD_90_WALL_AFTER_ENCODER_COUNT_SUBLANE);
 
 #endif

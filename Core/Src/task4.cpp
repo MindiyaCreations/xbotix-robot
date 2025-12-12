@@ -347,14 +347,16 @@ void task4() {
 		if (junction == 2) {
 			break;
 		} else if (junction == 3) {
-			turn_left_scanning(LEFT_L_60_ENCODER_COUNT,
-			LEFT_R_60_ENCODER_COUNT,
-			FORWARD_90_ENCODER_COUNT);
+			turn_left_90(1);
+//			turn_left_scanning(LEFT_L_60_ENCODER_COUNT,
+//			LEFT_R_60_ENCODER_COUNT,
+//			FORWARD_90_ENCODER_COUNT);
 			continue;
 		} else if (junction == 4) {
-			turn_right_scanning(RIGHT_L_60_ENCODER_COUNT,
-			RIGHT_R_60_ENCODER_COUNT,
-			FORWARD_90_ENCODER_COUNT);
+			turn_right_90(1);
+//			turn_right_scanning(RIGHT_L_60_ENCODER_COUNT,
+//			RIGHT_R_60_ENCODER_COUNT,
+//			FORWARD_90_ENCODER_COUNT);
 			continue;
 		}
 

@@ -192,10 +192,10 @@ void debug_led(int type) {
 		break;
 	}
 	led_update();
-	if(type != 16){
-		stop_motors();
-		HAL_Delay(1000);
-	}
+//	if(type != 16){
+//		stop_motors();
+//		HAL_Delay(100);
+//	}
 }
 
 void color_sensor(int type) {

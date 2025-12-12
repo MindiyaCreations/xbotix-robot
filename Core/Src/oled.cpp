@@ -198,8 +198,12 @@ void print_page(int page) {
 	ssd1306_UpdateScreen();
 }
 
-void print_config_page(int id, int task_1_arc_crosses, int task_2_color_lit_tresh,
-		int task_4_ball_shoot_speed, int task_5_bat_grab_dir) {
+void print_config_page(int id, int task_1_arc_crosses,
+		int task_2_color_lit_tresh, int task_4_ball_shoot_speed,
+		int task_5_bat_grab_dir, int FORWARD_90_WALL_ENCODER_COUNT,
+		int FORWARD_90_WALL_AFTER_ENCODER_COUNT,
+		int FORWARD_90_WALL_ENCODER_COUNT_SUBLANE,
+		int FORWARD_90_WALL_AFTER_ENCODER_COUNT_SUBLANE) {
 	ssd1306_Fill(Black);
 	char msg_buffer[20];
 	ssd1306_SetCursor(2, 0);
@@ -213,9 +217,8 @@ void print_config_page(int id, int task_1_arc_crosses, int task_2_color_lit_tres
 	ssd1306_WriteString(msg_buffer, Font_6x8, White);
 
 	ssd1306_SetCursor(2, 20);
-	snprintf(msg_buffer, 20,
-			((id == 1) ? "o Task 2 Lit %d" : "Task 2 Lit %d"),
-			task_1_arc_crosses);
+	snprintf(msg_buffer, 20, ((id == 1) ? "o Task 2 Lit %d" : "Task 2 Lit %d"),
+			task_2_color_lit_tresh);
 	ssd1306_WriteString(msg_buffer, Font_6x8, White);
 
 	ssd1306_SetCursor(2, 30);
@@ -224,12 +227,36 @@ void print_config_page(int id, int task_1_arc_crosses, int task_2_color_lit_tres
 	ssd1306_WriteString(msg_buffer, Font_6x8, White);
 
 	ssd1306_SetCursor(2, 40);
-	snprintf(msg_buffer, 20, ((id == 3) ? "o Battery %c" : "Battery %c"),
-			(task_5_bat_grab_dir == 0) ? 'L' : 'R');
-	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+	switch (id) {
+	case 3:
+		snprintf(msg_buffer, 20, "o Battery %c",
+				(task_5_bat_grab_dir == 0) ? 'L' : 'R');
+		ssd1306_WriteString(msg_buffer, Font_6x8, White);
+		break;
+	case 4:
+		snprintf(msg_buffer, 20, "o B ENC LANE %d",
+				FORWARD_90_WALL_ENCODER_COUNT);
+		ssd1306_WriteString(msg_buffer, Font_6x8, White);
+		break;
+	case 5:
+		snprintf(msg_buffer, 20, "o A LANE %d",
+				FORWARD_90_WALL_AFTER_ENCODER_COUNT);
+		ssd1306_WriteString(msg_buffer, Font_6x8, White);
+		break;
+	case 6:
+		snprintf(msg_buffer, 20, "o B SLANE %d",
+				FORWARD_90_WALL_ENCODER_COUNT_SUBLANE);
+		ssd1306_WriteString(msg_buffer, Font_6x8, White);
+		break;
+	case 7:
+		snprintf(msg_buffer, 20, "o A SLANE %d",
+				FORWARD_90_WALL_AFTER_ENCODER_COUNT_SUBLANE);
+		ssd1306_WriteString(msg_buffer, Font_6x8, White);
+		break;
+	}
 
 	ssd1306_SetCursor(2, 50);
-	snprintf(msg_buffer, 20, ((id == 4) ? "o Exit Page" : "Exit Page"));
+	snprintf(msg_buffer, 20, ((id == 8) ? "o Exit Page" : "Exit Page"));
 	ssd1306_WriteString(msg_buffer, Font_6x8, White);
 
 	ssd1306_UpdateScreen();

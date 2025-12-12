@@ -16,6 +16,11 @@ int currentSpeedRightA = 0;
 int currentSpeedRightB = 0;
 const int accelerationStep = 100;
 
+extern int FORWARD_90_WALL_ENCODER_COUNT;
+extern int FORWARD_90_WALL_AFTER_ENCODER_COUNT;
+extern int FORWARD_90_WALL_ENCODER_COUNT_SUBLANE;
+extern int FORWARD_90_WALL_AFTER_ENCODER_COUNT_SUBLANE;
+
 extern TIM_HandleTypeDef htim2, htim5;
 
 int encoder(int isLeft) {

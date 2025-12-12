@@ -225,13 +225,43 @@ int get_junction_category(int junction_type) {
 	if (junction_type == 1) {
 		return 1; // End of the line
 	}
+
+	int step_cnt = 20;
+	int step_size = 25;
+
+	if (junction_type == 2) {
+		// move robot forward slightly and get multiple readings to confirm junction type
+		for (int i = 0; i < step_cnt; i++) {
+			move_forward(step_size); // ---- NEED TUNINIG ----
+//			stop_motors();
+//			HAL_Delay(1000);
+					// buzzer(2);
+			int sensor_reading = get_line_sensors();
+			if (sensor_reading == 0b00111100 || sensor_reading == 0b00111110
+					|| sensor_reading == 0b01111100
+					|| sensor_reading == 0b01111110) {
+//				stop_motors();
+//				HAL_Delay(100);
+				//		buzzer(1);
+				move_forward(
+				JUNCTION_DETECTION_FORWARD - step_size * (i + 1)); // ---- NEED TUNINIG ----
+				HAL_Delay(100);
+				return 8; // Y junction
+			}
+
+		}
+	}
+
 	if (junction_type == 2 || junction_type == 3 || junction_type == 4) {
 		// move robot forward slightly and get multiple readings to confirm junction type
 		stop_motors();
 		HAL_Delay(100);
 //		buzzer(1);
-		move_forward_no_stop(JUNCTION_DETECTION_FORWARD); // ---- NEED TUNINIG ----
-		stop_motors();
+		if (junction_type == 2) {
+			move_forward(JUNCTION_DETECTION_FORWARD - step_cnt * step_size); // ---- NEED TUNINIG ----
+		} else {
+			move_forward(JUNCTION_DETECTION_FORWARD); // ---- NEED TUNINIG ---
+		}
 		HAL_Delay(100);
 //		buzzer(1);
 		int new_sensor_reading = get_line_sensors();
@@ -251,7 +281,7 @@ int get_junction_category(int junction_type) {
 		}
 	}
 	// Remaining types: Y junction No junction
-	if (junction_type == 8) {
+	if (junction_type == 7) {
 		return 8; // Y junction
 	}
 
@@ -265,7 +295,7 @@ int get_junction_category(int junction_type) {
 //			HAL_Delay(1000);
 //			buzzer(2);
 //			int sensor_reading = get_line_sensors();
-//			if(sensor_reading == 0b01100110)return 8; // Y junction
+//			if(sensor_reading == 0b00111100)return 8; // Y junction
 //		}
 //	}
 
@@ -344,8 +374,8 @@ void task1() {
 			}
 			// Implement left rule and right rule
 			if (junction_cat == 4) { // Right turn
-				turn_right_scanning(RIGHT_L_60_ENCODER_COUNT,
-				RIGHT_R_60_ENCODER_COUNT,
+				turn_right_scanning(RIGHT_L_45_ENCODER_COUNT,
+				RIGHT_R_45_ENCODER_COUNT,
 				FORWARD_90_ENCODER_COUNT - JUNCTION_DETECTION_FORWARD);
 				decisions += "R";
 				junction_types += "4";
@@ -356,31 +386,31 @@ void task1() {
 				junction_types += "6";
 				continue;
 			}
-			if (junction_cat == 8) { // Y junction
-				// Prefer Left
-				// Turn left 60 degrees
-				decisions += "L";
-				junction_types += "8";
-				continue;
-			}
-			if (junction_cat != 0 && junction_cat != 1 && junction_cat != 9) {
-				// Left rule
-				turn_left_scanning(LEFT_L_60_ENCODER_COUNT,
-				LEFT_R_60_ENCODER_COUNT,
-				FORWARD_90_ENCODER_COUNT - JUNCTION_DETECTION_FORWARD);
-				decisions += "L";
-				junction_types += std::__cxx11::to_string(junction_cat);
-				continue;
-			}
+//			if (junction_cat == 8) { // Y junction
+//				// Prefer Left
+//				// Turn left 60 degrees
+//				decisions += "L";
+//				junction_types += "8";
+//				continue;
+//			}
 			// End of the line
-			//		if (junction == 1 && abs(get_error()) < 300) {
-			if (junction == 1) {
+			if (junction == 1 && abs(get_error()) < 300) {
+//			if (junction == 1) {
 				stop_motors();
 				turn_left_180(0);
 				HAL_Delay(500);
 				move_backward(2000);
 				HAL_Delay(500);
 				decisions += "B";
+				continue;
+			}
+			if (junction_cat != 0 && junction_cat != 1 && junction_cat != 9) {
+				// Left rule
+				turn_left_scanning(LEFT_L_45_ENCODER_COUNT,
+				LEFT_R_45_ENCODER_COUNT,
+				FORWARD_90_ENCODER_COUNT - JUNCTION_DETECTION_FORWARD);
+				decisions += "L";
+				junction_types += std::__cxx11::to_string(junction_cat);
 				continue;
 			}
 		}
