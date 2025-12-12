@@ -239,7 +239,7 @@ void task5_oled_state() {
 
 void task5_grab_battery(int isModeLeft) {
 	sub_state = 0;
-	while (true) {
+	while (get_button(3) == 0) {
 		sensor_reading = get_line_sensors();
 		junction = get_junction_type(sensor_reading,0);
 
@@ -358,7 +358,7 @@ void task5_grab_battery(int isModeLeft) {
 void task5() {
 	task5_oled_init();
 	state = 0;
-	while (true) {
+	while (get_button(3) == 0) {
 		sensor_reading = get_line_sensors();
 		junction = get_junction_type(sensor_reading,0);
 

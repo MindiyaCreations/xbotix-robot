@@ -3,5 +3,5 @@
 ../Core/Src/task5.cpp:77:6:void task5_release_battery(int)	1
 ../Core/Src/task5.cpp:86:6:void task5_oled_init()	1
 ../Core/Src/task5.cpp:95:6:void task5_oled_state()	43
-../Core/Src/task5.cpp:240:6:void task5_grab_battery(int)	30
-../Core/Src/task5.cpp:358:6:void task5()	31
+../Core/Src/task5.cpp:240:6:void task5_grab_battery(int)	31
+../Core/Src/task5.cpp:358:6:void task5()	32

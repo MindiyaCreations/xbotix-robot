@@ -6,4 +6,4 @@
 ../Core/Src/task4.cpp:175:6:void task4_turn_robot()	12
 ../Core/Src/task4.cpp:215:6:void task4_ball_shoot()	1
 ../Core/Src/task4.cpp:227:6:void task4_return_robot()	5
-../Core/Src/task4.cpp:273:6:void task4()	25
+../Core/Src/task4.cpp:273:6:void task4()	27

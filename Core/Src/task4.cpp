@@ -275,7 +275,7 @@ void task4() {
 	task4_oled_init();
 	task4_math();
 	task4_oled_state(0);
-	while (true) {
+	while (get_button(3) == 0) {
 		int sensor_reading = get_line_sensors();
 		int junction = get_junction_type(sensor_reading, 0);
 		int L = get_ir_left();
@@ -340,7 +340,7 @@ void task4() {
 	task4_oled_state(8);
 
 	// Task 4 - 5 line follow
-	while (true) {
+	while (get_button(3) == 0) {
 		int sensor_reading = get_line_sensors();
 		int junction = get_junction_type(sensor_reading, 0);
 
@@ -364,4 +364,5 @@ void task4() {
 	}
 
 	stop_motors();
+	move_backward(1000);
 }
