@@ -7,5 +7,6 @@ float get_Kp();
 float get_Kd();
 int get_error();
 void front_align_object(int distance, int tolarance, int debug);
+void front_align_object_line_follow(int distance, int tolarance, int debug);
 
 #endif

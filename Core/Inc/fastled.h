@@ -11,6 +11,7 @@
 #define DMA_BUF_SIZE      (NUM_LEDS * BITS_PER_LED + RESET_CYCLES)
 
 void tower_led(int isRed);
+void debug_led(int type);
 void color_sensor(int type);
 
 void front_align_fastled_test(int val, int tol);

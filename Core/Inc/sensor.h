@@ -12,7 +12,7 @@ int get_ir_left();
 int get_ir_right();
 
 int get_line_sensors();
-int get_junction_type(int sensor);
+int get_junction_type(int sensor, int quick);
 
 int get_opto_isolator();
 int get_color_ball();

@@ -1,16 +1,17 @@
-../Core/Src/task3.cpp:42:14:float constrain(float, float, float)	24	static
-../Core/Src/task3.cpp:46:6:void task3_get_ball(int)	24	static
-../Core/Src/task3.cpp:87:6:void task3_release_ball(int)	16	static
-../Core/Src/task3.cpp:100:6:void task3_oled_init()	40	static
-../Core/Src/task3.cpp:109:6:void task3_oled_state()	40	static
-../Core/Src/task3.cpp:155:6:void change_wall(int, float)	16	static
-../Core/Src/task3.cpp:169:7:float get_Kp_wall()	4	static
-../Core/Src/task3.cpp:173:7:float get_Kp_angle_wall()	4	static
-../Core/Src/task3.cpp:177:7:float get_Kd_wall()	4	static
-../Core/Src/task3.cpp:181:5:int get_error_wall()	4	static
-../Core/Src/task3.cpp:185:5:int get_l_wall_following()	4	static
-../Core/Src/task3.cpp:189:5:int get_r_wall_following()	4	static
-../Core/Src/task3.cpp:193:6:void wall_follow_move(int, int)	56	static
-../Core/Src/task3.cpp:237:6:void task3()	32	static
+../Core/Src/task3.cpp:44:14:float constrain(float, float, float)	24	static
+../Core/Src/task3.cpp:48:6:void task3_get_ball(int)	24	static
+../Core/Src/task3.cpp:95:6:void task3_release_ball(int)	16	static
+../Core/Src/task3.cpp:111:6:void task3_oled_init()	40	static
+../Core/Src/task3.cpp:120:6:void task3_oled_state()	40	static
+../Core/Src/task3.cpp:166:6:void change_wall(int, float)	16	static
+../Core/Src/task3.cpp:180:7:float get_Kp_wall()	4	static
+../Core/Src/task3.cpp:184:7:float get_Kp_angle_wall()	4	static
+../Core/Src/task3.cpp:188:7:float get_Kd_wall()	4	static
+../Core/Src/task3.cpp:192:5:int get_error_wall()	4	static
+../Core/Src/task3.cpp:196:5:int get_l_wall_following()	4	static
+../Core/Src/task3.cpp:200:5:int get_r_wall_following()	4	static
+../Core/Src/task3.cpp:204:6:void wall_follow_move(int, int)	56	static
+../Core/Src/task3.cpp:259:6:void update_raw_sensor_values()	8	static
+../Core/Src/task3.cpp:264:6:void task3()	24	static
 C:\ST\STM32CubeIDE_1.19.0\STM32CubeIDE\plugins\com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.13.3.rel1.win32_1.0.0.202411081344\tools\bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include/c++/13.3.1/bits/stl_algobase.h:233:5:constexpr const _Tp& std::min(const _Tp&, const _Tp&) [with _Tp = float]	16	static
 C:\ST\STM32CubeIDE_1.19.0\STM32CubeIDE\plugins\com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.13.3.rel1.win32_1.0.0.202411081344\tools\bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/include/c++/13.3.1/bits/stl_algobase.h:257:5:constexpr const _Tp& std::max(const _Tp&, const _Tp&) [with _Tp = float]	16	static

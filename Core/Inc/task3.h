@@ -15,4 +15,9 @@ int get_l_wall_following();
 void task3_get_ball(int debug);
 void task3_release_ball(int debug);
 
+#define open_distance 130
+#define open_lane 180
+
+#define WALL_ALPHA 0.8
+
 #endif

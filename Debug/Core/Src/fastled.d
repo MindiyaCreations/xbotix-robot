@@ -34,7 +34,7 @@ Core/Src/fastled.o: ../Core/Src/fastled.cpp ../Core/Inc/main.h \
  ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_tim_ex.h \
  ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart.h \
  ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart_ex.h \
- ../Core/Inc/fastled.h ../Core/Inc/io.h
+ ../Core/Inc/fastled.h ../Core/Inc/io.h ../Core/Inc/motor.h
 ../Core/Inc/main.h:
 ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal.h:
 ../Core/Inc/stm32h7xx_hal_conf.h:
@@ -73,3 +73,4 @@ Core/Src/fastled.o: ../Core/Src/fastled.cpp ../Core/Inc/main.h \
 ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_uart_ex.h:
 ../Core/Inc/fastled.h:
 ../Core/Inc/io.h:
+../Core/Inc/motor.h:
