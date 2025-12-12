@@ -130,7 +130,13 @@ void task1_get_box(int debug) {
 	//Get to the box gripping point and grip the box
 	arm(20);
 	HAL_Delay(500);
-	move_forward_slow(400);
+	move_forward_slow(450);
+	HAL_Delay(500);
+	move_forward_slow(150, 300, 300);
+	HAL_Delay(500);
+	gripper(23);
+	HAL_Delay(500);
+	move_forward_slow(100, 300, 300);
 	HAL_Delay(500);
 	gripper(20);
 	HAL_Delay(500);
@@ -196,7 +202,7 @@ void task1_unload_box(int debug) {
 
 	turn_left_180(0);
 	HAL_Delay(500);
-	move_backward(1600);
+	move_backward(1400);
 	HAL_Delay(500);
 }
 
@@ -284,19 +290,17 @@ std::string wrap_decisions(std::string decisions_list) {
 	int wrapped_length = 0;
 	int cur_ind = 0;
 
-	while (true) {
-		if (decisions_list[wrapped_length - 1] == 'B') {
+	while (cur_ind < decisions_list.length()) {
+		if (wrapped[wrapped_length - 1] == 'B') {
 			wrapped_length -= 1;
 			wrapped[wrapped_length - 1] = substitiute_decision(
 					wrapped[wrapped_length - 1] + "B"
 							+ decisions_list[cur_ind]);
-			cur_ind += 1;
 		} else {
-			if (cur_ind >= decisions_list.length())
-				break;
 			wrapped[wrapped_length] = decisions_list[cur_ind];
 			wrapped_length += 1;
 		}
+		cur_ind += 1;
 	}
 }
 
@@ -341,8 +345,8 @@ void task1() {
 			// Implement left rule and right rule
 			if (junction_cat == 4) { // Right turn
 				turn_right_scanning(RIGHT_L_60_ENCODER_COUNT,
-						RIGHT_R_60_ENCODER_COUNT,
-						FORWARD_90_ENCODER_COUNT - JUNCTION_DETECTION_FORWARD);
+				RIGHT_R_60_ENCODER_COUNT,
+				FORWARD_90_ENCODER_COUNT - JUNCTION_DETECTION_FORWARD);
 				decisions += "R";
 				junction_types += "4";
 				continue;
@@ -362,8 +366,8 @@ void task1() {
 			if (junction_cat != 0 && junction_cat != 1 && junction_cat != 9) {
 				// Left rule
 				turn_left_scanning(LEFT_L_60_ENCODER_COUNT,
-						LEFT_R_60_ENCODER_COUNT,
-						FORWARD_90_ENCODER_COUNT - JUNCTION_DETECTION_FORWARD);
+				LEFT_R_60_ENCODER_COUNT,
+				FORWARD_90_ENCODER_COUNT - JUNCTION_DETECTION_FORWARD);
 				decisions += "L";
 				junction_types += std::__cxx11::to_string(junction_cat);
 				continue;
@@ -382,9 +386,10 @@ void task1() {
 		}
 
 		// Box detected and need to collect box
-		if (state < 2 && get_front_distance() < 90) {
+		if (state < 2 && get_front_distance() < 30) {
 			stop_motors();
 			HAL_Delay(500);
+			move_backward_slow(300);
 			front_align_object_line_follow(80, 5, 1);
 //			front_align_object(80, 5, 1);
 			task1_get_box(0);

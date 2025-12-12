@@ -98,6 +98,7 @@ void task3_release_ball(int debug) {
 
 	//Move arm to the arm position
 	arm(31);
+	HAL_Delay(1500);
 
 	// Open the gripper
 	gripper(32);
@@ -250,8 +251,8 @@ void wall_follow_move(int left, int right) {
 
 	error = (distance_error * Kp) - rotation_dampener - angle_correction;
 
-	motor_l = constrain(MOTOR_L_NORMAL - error, MOTOR_L_MIN, MOTOR_L_MAX);
-	motor_r = constrain(MOTOR_R_NORMAL + error, MOTOR_R_MIN, MOTOR_R_MAX);
+	motor_l = constrain(MOTOR_L_NORMAL_WALL - error, MOTOR_L_MIN, MOTOR_L_MAX);
+	motor_r = constrain(MOTOR_L_NORMAL_WALL + error, MOTOR_R_MIN, MOTOR_R_MAX);
 
 	run(motor_l, motor_r);
 }
@@ -350,11 +351,11 @@ void task3() {
 		if (state == 1) {
 			if ((is_left_open) || (is_right_open)) {
 				if (is_right_open) {
-					turn_right_90_wall(2);
+					turn_right_90_wall(3);
 					last_turn = 1;
 					state = 2; // If the turn is into right set the state to 2
 				} else if (is_left_open) {
-					turn_left_90_wall(2);
+					turn_left_90_wall(3);
 					last_turn = 2;
 					state = 3;	// If the turn is into left set the state to 3
 				}

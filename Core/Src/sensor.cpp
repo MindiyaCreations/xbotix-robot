@@ -257,9 +257,9 @@ int get_junction_type(int sensor, int quick) {
 
 int get_opto_isolator() {
 	if (HAL_GPIO_ReadPin(GPIOD, GPIO_PIN_10) == GPIO_PIN_RESET)
-		return 1;
-	if (HAL_GPIO_ReadPin(GPIOE, GPIO_PIN_4) == GPIO_PIN_RESET)
 		return 2;
+	if (HAL_GPIO_ReadPin(GPIOE, GPIO_PIN_4) == GPIO_PIN_RESET)
+		return 1;
 	return 0;
 }
 

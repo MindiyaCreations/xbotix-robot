@@ -85,8 +85,8 @@ all: main-build
 main-build: Xbotix_2025.elf secondary-outputs
 
 # Tool invocations
-Xbotix_2025.elf Xbotix_2025.map: $(OBJS) $(USER_OBJS) C:\Users\mindi\STM32CubeIDE\workspace_1.19.0\Xbotix_2025\STM32H743VITX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-g++ -o "Xbotix_2025.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m7 -T"C:\Users\mindi\STM32CubeIDE\workspace_1.19.0\Xbotix_2025\STM32H743VITX_FLASH.ld" --specs=nosys.specs -Wl,-Map="Xbotix_2025.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -u _printf_float -Wl,--start-group -lc -lm -lstdc++ -lsupc++ -Wl,--end-group
+Xbotix_2025.elf Xbotix_2025.map: $(OBJS) $(USER_OBJS) C:\Users\user\Desktop\zeven_xbotix_2025\STM32H743VITX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-g++ -o "Xbotix_2025.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m7 -T"C:\Users\user\Desktop\zeven_xbotix_2025\STM32H743VITX_FLASH.ld" --specs=nosys.specs -Wl,-Map="Xbotix_2025.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv5-d16 -mfloat-abi=hard -mthumb -u _printf_float -Wl,--start-group -lc -lm -lstdc++ -lsupc++ -Wl,--end-group
 	@echo 'Finished building target: $@'
 	@echo ' '
 

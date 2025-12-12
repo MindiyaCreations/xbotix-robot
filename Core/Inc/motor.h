@@ -11,7 +11,7 @@ void move_forward(int encoder_cnts);
 void move_forward_no_stop(int encoder_cnts);
 void move_backward(int encoder_cnts);
 
-void move_forward_slow(int encoder_cnts);
+void move_forward_slow(int encoder_cnts, int left_motor_speed = 700, int right_motor_speed = 700);
 void move_backward_slow(int encoder_cnts);
 
 void turn_left_45(int isMoveForward);

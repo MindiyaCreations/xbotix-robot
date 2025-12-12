@@ -79,7 +79,8 @@ int map_speeds(int s, int a, int b, int min, int max) {
 	return (int) mapped_double;
 }
 
-void move_forward_slow(int encoder_cnts) {
+void move_forward_slow(int encoder_cnts, int left_motor_speed,
+		int right_motor_speed) {
 	int initialLeftPos = encoder(true);
 	int initialRightPos = encoder(false);
 
@@ -88,7 +89,7 @@ void move_forward_slow(int encoder_cnts) {
 
 	while (abs(encoder(true) - initialLeftPos) < totalCountLeft
 			&& abs(encoder(false) - initialRightPos) < totalCountRight) {
-		run(700, 700);
+		run(left_motor_speed, right_motor_speed);
 	}
 	stop_motors();
 }
@@ -130,24 +131,25 @@ void move_forward_wall(int encoder_cnts) {
 
 	int left = get_left_distance();
 	int right = get_right_distance();
-	int front = get_front_distance();
+//	int front = get_front_distance();
 
 	while ((abs(encoder(true) - initialLeftPos) < totalCountLeft
 			&& abs(encoder(false) - initialRightPos) < totalCountRight)
-			&& (front < 20)) {
+//			&& (front < 20)
+	) {
 		left = (WALL_ALPHA * get_left_distance()) + ((1 - WALL_ALPHA) * left);
 		right = (WALL_ALPHA * get_right_distance())
 				+ ((1 - WALL_ALPHA) * right);
-		front = (WALL_ALPHA * get_front_distance())
-				+ ((1 - WALL_ALPHA) * front);
+//		front = (WALL_ALPHA * get_front_distance())
+//				+ ((1 - WALL_ALPHA) * front);
 		wall_follow_move(left, right);
 //		run(MOTOR_L_NORMAL, MOTOR_R_NORMAL);
 	}
 	stop_motors();
-	if (front < 20) {
-		buzzer(2);
+//	if (front < 20) {
+//		buzzer(2);
 //		move_forward(500);
-	}
+//	}
 }
 
 void move_foward_wall_in_lane(int isLeftLane, int untilClose) {
@@ -379,8 +381,13 @@ void turn_left_90_wall(int isMoveForward) {
 //	move_foward_wall_in_lane(1, 1);
 //	buzzer(1);
 //	HAL_Delay(500);
-	if (isMoveForward) {
-		move_forward(FORWARD_90_WALL_ENCODER_COUNT);
+	if (isMoveForward == 1 || isMoveForward == 2) {
+		move_forward_wall(FORWARD_90_WALL_ENCODER_COUNT);
+		buzzer(2);
+		HAL_Delay(500);
+	}
+	if (isMoveForward == 3) {
+		move_forward_wall(FORWARD_90_WALL_ENCODER_COUNT_SUBLANE);
 		buzzer(2);
 		HAL_Delay(500);
 	}
@@ -389,9 +396,13 @@ void turn_left_90_wall(int isMoveForward) {
 	if (isMoveForward == 2) {
 //			move_foward_wall_in_lane(1, 0);
 //			buzzer(1);
+		move_forward_wall(FORWARD_90_WALL_AFTER_ENCODER_COUNT);
 		HAL_Delay(500);
-		move_forward(FORWARD_90_WALL_AFTER_ENCODER_COUNT);
-		buzzer(2);
+	} else if (isMoveForward == 3) {
+		//		move_foward_wall_in_lane(0, 0);
+		//		buzzer(1);
+		//		HAL_Delay(500);
+		move_forward_wall (FORWARD_90_WALL_AFTER_ENCODER_COUNT_SUBLANE);
 		HAL_Delay(500);
 	}
 }
@@ -400,19 +411,29 @@ void turn_right_90_wall(int isMoveForward) {
 //	move_foward_wall_in_lane(0, 1);
 //	buzzer(1);
 //	HAL_Delay(500);
-	if (isMoveForward) {
-		move_forward(FORWARD_90_WALL_ENCODER_COUNT);
+	if (isMoveForward == 1 || isMoveForward == 2) {
+		move_forward_wall(FORWARD_90_WALL_ENCODER_COUNT);
+		buzzer(2);
+		HAL_Delay(500);
+	}
+	if (isMoveForward == 3) {
+		move_forward_wall(FORWARD_90_WALL_ENCODER_COUNT_SUBLANE);
 		buzzer(2);
 		HAL_Delay(500);
 	}
 	turn_right_encoder(RIGHT_L_90_ENCODER_COUNT, RIGHT_R_90_ENCODER_COUNT);
+	HAL_Delay(500);
 	if (isMoveForward == 2) {
-		HAL_Delay(500);
 //		move_foward_wall_in_lane(0, 0);
 //		buzzer(1);
 //		HAL_Delay(500);
-		move_forward(FORWARD_90_WALL_AFTER_ENCODER_COUNT);
-		buzzer(2);
+		move_forward_wall(FORWARD_90_WALL_AFTER_ENCODER_COUNT);
+		HAL_Delay(500);
+	} else if (isMoveForward == 3) {
+		//		move_foward_wall_in_lane(0, 0);
+		//		buzzer(1);
+		//		HAL_Delay(500);
+		move_forward_wall (FORWARD_90_WALL_AFTER_ENCODER_COUNT_SUBLANE);
 		HAL_Delay(500);
 	}
 }

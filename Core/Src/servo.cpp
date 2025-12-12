@@ -35,12 +35,14 @@ void gripper(int mode) {
 	//20 - box grab
 	//21 - box slow release to holder
 	//22 - box slow release to task
+	//23 - box pre-grab move
 	//30 - ball open to align
 	//31 - ball grab
 	//32 - ball open
 	//40 - battery check
-	map<int, int> mode_to_value = { { 0, 120 }, { 20, 170 }, { 21, 150 }, { 22,
-			160 }, { 30, 157 }, { 31, 174 }, { 32, 160 }, { 40, 165 } };
+	map<int, int> mode_to_value = { { 0, 120 }, { 20, 170 }, { 21, 130 }, { 22,
+			160 }, { 30, 157 }, { 31, 174 }, { 32, 160 }, { 40, 165 },
+			{ 23, 155 } };
 
 	if (mode_to_value.find(mode) == mode_to_value.end()) {
 		return;
@@ -71,9 +73,9 @@ void arm(int mode) {
 	//42 - battery grabbing level
 	//43 - battery lifting level
 
-	map<int, int> mode_to_value = { { 0, 290 }, { 10, 19 }, { 20, -15 },
-			{ 21, 300 }, { 22, 290 }, { 30, 60 }, { 31, 300 }, { 40, 80 }, { 41,
-					200 }, { 42, 170 }, {43, 185} };
+	map<int, int> mode_to_value = { { 0, 290 }, { 10, 19 }, { 20, -15 }, { 21,
+			300 }, { 22, 290 }, { 30, 60 }, { 31, 300 }, { 40, 80 },
+			{ 41, 200 }, { 42, 170 }, { 43, 185 } };
 
 	if (mode_to_value.find(mode) == mode_to_value.end()) {
 		return;
@@ -139,7 +141,8 @@ void battery_holder(int mode) {
 	// 10 - battery open
 	// 11 - battery grab
 	// 12 - battery lock
-	map<int, int> mode_to_value = { { 0, 160 }, { 10, 0 }, { 11, 150 }, {12,165} };
+	map<int, int> mode_to_value = { { 0, 160 }, { 10, 0 }, { 11, 150 }, { 12,
+			165 } };
 
 	if (mode_to_value.find(mode) == mode_to_value.end()) {
 		return;
