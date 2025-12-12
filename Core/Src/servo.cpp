@@ -71,7 +71,7 @@ void arm(int mode) {
 	//42 - battery grabbing level
 	//43 - battery lifting level
 
-	map<int, int> mode_to_value = { { 0, 290 }, { 10, 13 }, { 20, -15 },
+	map<int, int> mode_to_value = { { 0, 290 }, { 10, 19 }, { 20, -15 },
 			{ 21, 300 }, { 22, 290 }, { 30, 60 }, { 31, 300 }, { 40, 80 }, { 41,
 					200 }, { 42, 170 }, {43, 185} };
 
@@ -95,7 +95,7 @@ void box_lock(int mode) {
 	//0 - default
 	//10 - lock box
 	//20 - lock ball
-	map<int, int> mode_to_value = { { 0, 150 }, { 10, 200 }, { 20, 200 } };
+	map<int, int> mode_to_value = { { 0, 120 }, { 10, 200 }, { 20, 200 } };
 
 	if (mode_to_value.find(mode) == mode_to_value.end()) {
 		return;
@@ -116,17 +116,21 @@ void box_lock(int mode) {
 void ball_feeder(int mode) {
 	//0 - block (reset)
 	//1 - pass ball
-	int val[2] = { 24, 180 };
-	if (mode == 1) {
-		for (int i = val[0]; i < val[1]; i++) {
-			TIM4->CCR1 = 1804 + (1804 * i / 180);
-			HAL_Delay(4);
-		}
-	} else if (mode == 0) {
-		for (int i = val[1]; i >= val[0]; i--) {
-			TIM4->CCR1 = 1804 + (1804 * i / 180);
-			HAL_Delay(4);
-		}
+	map<int, int> mode_to_value = { { 0, 156 }, { 1, 0 } };
+
+	if (mode_to_value.find(mode) == mode_to_value.end()) {
+		return;
+	}
+
+	int target_value = mode_to_value[mode];
+	saved_arm = pwm_angle(TIM4->CCR1);
+
+	int step = (target_value > saved_arm) ? 1 : -1;
+
+	while (saved_arm != target_value) {
+		saved_arm += step;
+		TIM4->CCR1 = 1804 + (1804 * saved_arm / 180);
+		HAL_Delay(4);
 	}
 }
 

@@ -205,36 +205,39 @@ int get_line_sensors() {
 	return (int) read_data;
 }
 
-int get_junction_type(int sensor) {
+int get_junction_type(int sensor, int quick) {
 	int junc = 0;
 	switch (sensor) {
-	case 255: // All white
-		junc = 1;
+	case 255: //11111111
+		junc = 1;// All white
 		break;
-	case 0: // All black
-	case 1:
-	case 128:
-		junc = 2;
+	case 0:   //00000000
+	case 1:   //00000001
+	case 128: //10000000
+		junc = 2; // All black
 		break;
-	case 15: // Left turn
-	case 7:
-	case 3:
-		junc = 3;
+	case 15: //00001111
+	case 7:  //00000111
+	case 3:  //00000011
+		junc = 3; // Left turn
 		break;
-	case 240: // Right turn
-	case 224:
-	case 192:
-		junc = 4;
+	case 240: //11110000
+	case 224: //11100000
+	case 192: //11000000
+		junc = 4; // Right turn
 		break;
-	case 135: // Left turn Task 2
-		junc = 5;
+	case 135: //10001111
+		junc = 5; // Left turn Task 2
 		break;
-	case 225: // Right turn Task 2
-		junc = 6;
+	case 225: //11100001
+		junc = 6; // Right turn Task 2
 		break;
-	case 60: // Box placement Task 1
-		junc = 7;
+	case 60: //00111100
+		junc = 7; // Box placement Task 1
 		break;
+	}
+	if(quick){
+		return junc;
 	}
 	if(junc == 0){
 		prev_junc = 0;
@@ -244,7 +247,7 @@ int get_junction_type(int sensor) {
 	if(junc == prev_junc)
 		prev_junc_cnt += 1;
 	prev_junc = junc;
-	if(prev_junc_cnt >= 2){
+	if(prev_junc_cnt >= 1){
 		prev_junc_cnt = 0;
 		prev_junc = 0;
 		return junc;

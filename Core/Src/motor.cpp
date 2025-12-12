@@ -6,6 +6,7 @@
 #include "sensor.h"
 #include "task3.h"
 #include "fastled.h"
+#include "task_helper.h"
 
 using namespace std;
 
@@ -87,7 +88,7 @@ void move_forward_slow(int encoder_cnts) {
 
 	while (abs(encoder(true) - initialLeftPos) < totalCountLeft
 			&& abs(encoder(false) - initialRightPos) < totalCountRight) {
-		run(MOTOR_L_MIN, MOTOR_R_MIN);
+		run(700, 700);
 	}
 	stop_motors();
 }
@@ -127,15 +128,26 @@ void move_forward_wall(int encoder_cnts) {
 	int totalCountLeft = encoder_cnts;
 	int totalCountRight = encoder_cnts;
 
-	while (abs(encoder(true) - initialLeftPos) < totalCountLeft
-			&& abs(encoder(false) - initialRightPos) < totalCountRight) {
-		int left = get_left_distance();
-		int right = get_right_distance();
+	int left = get_left_distance();
+	int right = get_right_distance();
+	int front = get_front_distance();
 
+	while ((abs(encoder(true) - initialLeftPos) < totalCountLeft
+			&& abs(encoder(false) - initialRightPos) < totalCountRight)
+			&& (front < 20)) {
+		left = (WALL_ALPHA * get_left_distance()) + ((1 - WALL_ALPHA) * left);
+		right = (WALL_ALPHA * get_right_distance())
+				+ ((1 - WALL_ALPHA) * right);
+		front = (WALL_ALPHA * get_front_distance())
+				+ ((1 - WALL_ALPHA) * front);
 		wall_follow_move(left, right);
 //		run(MOTOR_L_NORMAL, MOTOR_R_NORMAL);
 	}
 	stop_motors();
+	if (front < 20) {
+		buzzer(2);
+//		move_forward(500);
+	}
 }
 
 void move_foward_wall_in_lane(int isLeftLane, int untilClose) {
@@ -151,6 +163,21 @@ void move_foward_wall_in_lane(int isLeftLane, int untilClose) {
 		right = (WALL_ALPHA * get_right_distance())
 				+ ((1 - WALL_ALPHA) * right);
 		wall_follow_move(left, right);
+	}
+	stop_motors();
+}
+
+void move_foward_line_follow(int encoder_cnts) {
+	int sensor_reading = get_line_sensors();
+	int initialLeftPos = encoder(true);
+	int initialRightPos = encoder(false);
+
+	int totalCountLeft = encoder_cnts;
+	int totalCountRight = encoder_cnts;
+
+	while (abs(encoder(true) - initialLeftPos) < totalCountLeft
+			&& abs(encoder(false) - initialRightPos) < totalCountRight) {
+		line_follow_move(sensor_reading, 1);
 	}
 	stop_motors();
 }
@@ -290,7 +317,7 @@ void turn_right_180(int isMoveForward) {
 	turn_right_encoder(RIGHT_L_180_ENCODER_COUNT, RIGHT_R_180_ENCODER_COUNT);
 }
 
-void turn_left_cutom(int left_cnt, int right_cnt, int forward_cnt) {
+void turn_left_custom(int left_cnt, int right_cnt, int forward_cnt) {
 	if (forward_cnt > 0) {
 		move_forward(forward_cnt);
 		HAL_Delay(500);
@@ -298,7 +325,7 @@ void turn_left_cutom(int left_cnt, int right_cnt, int forward_cnt) {
 	turn_left_encoder(left_cnt, right_cnt);
 }
 
-void turn_right_cutom(int left_cnt, int right_cnt, int forward_cnt) {
+void turn_right_custom(int left_cnt, int right_cnt, int forward_cnt) {
 	if (forward_cnt > 0) {
 		move_forward(forward_cnt);
 		HAL_Delay(500);
@@ -306,12 +333,54 @@ void turn_right_cutom(int left_cnt, int right_cnt, int forward_cnt) {
 	turn_right_encoder(left_cnt, right_cnt);
 }
 
+void turn_left_scanning(int left_cnt, int right_cnt, int forward_cnt) {
+	if (forward_cnt > 0) {
+		move_forward(forward_cnt);
+		HAL_Delay(500);
+	}
+	int initialLeftPos = encoder(true);
+	int initialRightPos = encoder(false);
+
+	while (abs(encoder(true) - initialLeftPos) < left_cnt
+			&& abs(encoder(false) - initialRightPos) < right_cnt) {
+		run(-MOTOR_L_NORMAL, MOTOR_R_NORMAL);
+	}
+
+	int sensor_reading = get_line_sensors();
+	while (sensor_reading == 255) {
+		sensor_reading = get_line_sensors();
+		run(-MOTOR_L_NORMAL, MOTOR_R_NORMAL);
+	}
+	stop_motors();
+}
+
+void turn_right_scanning(int left_cnt, int right_cnt, int forward_cnt) {
+	if (forward_cnt > 0) {
+		move_forward(forward_cnt);
+		HAL_Delay(500);
+	}
+	int initialLeftPos = encoder(true);
+	int initialRightPos = encoder(false);
+
+	while (abs(encoder(true) - initialLeftPos) < left_cnt
+			&& abs(encoder(false) - initialRightPos) < right_cnt) {
+		run(MOTOR_L_NORMAL, -MOTOR_R_NORMAL);
+	}
+
+	int sensor_reading = get_line_sensors();
+	while (sensor_reading == 255) {
+		sensor_reading = get_line_sensors();
+		run(MOTOR_L_NORMAL, -MOTOR_R_NORMAL);
+	}
+	stop_motors();
+}
+
 void turn_left_90_wall(int isMoveForward) {
 //	move_foward_wall_in_lane(1, 1);
 //	buzzer(1);
 //	HAL_Delay(500);
 	if (isMoveForward) {
-		move_forward_wall(FORWARD_90_WALL_ENCODER_COUNT);
+		move_forward(FORWARD_90_WALL_ENCODER_COUNT);
 		buzzer(2);
 		HAL_Delay(500);
 	}
@@ -321,7 +390,7 @@ void turn_left_90_wall(int isMoveForward) {
 //			move_foward_wall_in_lane(1, 0);
 //			buzzer(1);
 		HAL_Delay(500);
-		move_forward_wall(FORWARD_90_WALL_AFTER_ENCODER_COUNT);
+		move_forward(FORWARD_90_WALL_AFTER_ENCODER_COUNT);
 		buzzer(2);
 		HAL_Delay(500);
 	}
@@ -332,7 +401,7 @@ void turn_right_90_wall(int isMoveForward) {
 //	buzzer(1);
 //	HAL_Delay(500);
 	if (isMoveForward) {
-		move_forward_wall(FORWARD_90_WALL_ENCODER_COUNT);
+		move_forward(FORWARD_90_WALL_ENCODER_COUNT);
 		buzzer(2);
 		HAL_Delay(500);
 	}
@@ -342,7 +411,7 @@ void turn_right_90_wall(int isMoveForward) {
 //		move_foward_wall_in_lane(0, 0);
 //		buzzer(1);
 //		HAL_Delay(500);
-		move_forward_wall(FORWARD_90_WALL_AFTER_ENCODER_COUNT);
+		move_forward(FORWARD_90_WALL_AFTER_ENCODER_COUNT);
 		buzzer(2);
 		HAL_Delay(500);
 	}

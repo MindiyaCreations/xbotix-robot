@@ -47,43 +47,70 @@ void task1_oled_state() {
 	ssd1306_Fill(Black);
 	char msg_buffer[20];
 	ssd1306_SetCursor(2, 0);
-	snprintf(msg_buffer, 20, "Task 3 | %d", state);
+	snprintf(msg_buffer, 20, "Task 1 | %d", state);
 	ssd1306_WriteString(msg_buffer, Font_11x18, White);
 	ssd1306_SetCursor(2, 18);
 	snprintf(msg_buffer, 20, "%d %d", junction_cat, arc_crosses_cnt);
 	ssd1306_WriteString(msg_buffer, Font_11x18, White);
 
 	ssd1306_SetCursor(2, 36);
-	switch (junction_cat) {
+	switch (state) {
 	case 0:
-		snprintf(msg_buffer, 20, "NO JUNC");
-		break;
 	case 1:
-		snprintf(msg_buffer, 20, "EOL");
-		break;
 	case 2:
-		snprintf(msg_buffer, 20, "CROSS");
+		switch (junction_cat) {
+		case 0:
+			snprintf(msg_buffer, 20, "NO JUNC");
+			break;
+		case 1:
+			snprintf(msg_buffer, 20, "EOL");
+			break;
+		case 2:
+			snprintf(msg_buffer, 20, "CROSS");
+			break;
+		case 3:
+			snprintf(msg_buffer, 20, "L ONLY");
+			break;
+		case 4:
+			snprintf(msg_buffer, 20, "R ONLY");
+			break;
+		case 5:
+			snprintf(msg_buffer, 20, "T L");
+			break;
+		case 6:
+			snprintf(msg_buffer, 20, "T R");
+			break;
+		case 7:
+			snprintf(msg_buffer, 20, "T S");
+			break;
+		case 8:
+			snprintf(msg_buffer, 20, "Y");
+			break;
+		case 9:
+			snprintf(msg_buffer, 20, "BOX");
+			break;
+		}
 		break;
 	case 3:
-		snprintf(msg_buffer, 20, "L ONLY");
+		snprintf(msg_buffer, 20, "At ARC");
 		break;
 	case 4:
-		snprintf(msg_buffer, 20, "R ONLY");
+		snprintf(msg_buffer, 20, "At T");
 		break;
 	case 5:
-		snprintf(msg_buffer, 20, "T L");
+		snprintf(msg_buffer, 20, "1 BOX");
 		break;
 	case 6:
-		snprintf(msg_buffer, 20, "T R");
+		snprintf(msg_buffer, 20, "At T 2");
 		break;
 	case 7:
-		snprintf(msg_buffer, 20, "T S");
+		snprintf(msg_buffer, 20, "2 BOX");
 		break;
 	case 8:
-		snprintf(msg_buffer, 20, "Y");
+		snprintf(msg_buffer, 20, "At ARC");
 		break;
 	case 9:
-		snprintf(msg_buffer, 20, "BOX");
+		snprintf(msg_buffer, 20, "TASK 2");
 		break;
 	}
 	ssd1306_WriteString(msg_buffer, Font_11x18, White);
@@ -93,7 +120,8 @@ void task1_oled_state() {
 void task1_get_box(int debug) {
 	// Get to initial position
 	arm(0);
-	box_lock(0);
+	if (state == 0)
+		box_lock(0);
 	gripper(0);
 	battery_holder(0);
 	while (debug && !get_button(1))
@@ -144,7 +172,7 @@ void task1_unload_box_lock(int debug) {
 	//Unlock box and get the box
 	box_lock(0);
 	arm(21);
-	HAL_Delay(500);
+	HAL_Delay(1500);
 	gripper(20);
 	HAL_Delay(500);
 	arm(0);
@@ -153,15 +181,23 @@ void task1_unload_box_lock(int debug) {
 void task1_unload_box(int debug) {
 	//Get the arm to the position
 	arm(20);
+	HAL_Delay(500);
+	move_backward(700);
+	HAL_Delay(500);
 
 	//Unload the box
 	gripper(22);
 	HAL_Delay(500);
-	move_backward_slow(200);
+	move_backward_slow(500);
 
 	//Get the arm to the resting position
-	arm(0);
 	gripper(0);
+	arm(0);
+
+	turn_left_180(0);
+	HAL_Delay(500);
+	move_backward(1600);
+	HAL_Delay(500);
 }
 
 int get_junction_category(int junction_type) {
@@ -186,11 +222,11 @@ int get_junction_category(int junction_type) {
 	if (junction_type == 2 || junction_type == 3 || junction_type == 4) {
 		// move robot forward slightly and get multiple readings to confirm junction type
 		stop_motors();
-		HAL_Delay(300);
+		HAL_Delay(100);
 //		buzzer(1);
 		move_forward_no_stop(JUNCTION_DETECTION_FORWARD); // ---- NEED TUNINIG ----
 		stop_motors();
-		HAL_Delay(300);
+		HAL_Delay(100);
 //		buzzer(1);
 		int new_sensor_reading = get_line_sensors();
 		if (new_sensor_reading == 255) {
@@ -284,34 +320,29 @@ void task1() {
 	 */
 	while (true) {
 		sensor_reading = get_line_sensors();
-		junction = get_junction_type(sensor_reading);
-		junction_cat = get_junction_category(junction);
+		junction = get_junction_type(sensor_reading, 0);
 
 		// Navigation based on left-hand rule and right-hand rule
 		if (state <= 2) {
+			junction_cat = get_junction_category(junction);
 			debug_led(junction_cat + 16);
 			task1_oled_state();
 			if (junction_cat == 2 && state == 2) {
 				arc_crosses_cnt += 1;
 				if (arc_crosses_cnt > task_1_arc_crosses) {
+					stop_motors();
 					move_forward(1000);
+					buzzer(2);
 					state = 3;
+					task1_oled_state();
 					continue;
 				}
 			}
 			// Implement left rule and right rule
 			if (junction_cat == 4) { // Right turn
-				turn_right_cutom(RIGHT_L_90_ENCODER_COUNT,
-						RIGHT_R_90_ENCODER_COUNT,
+				turn_right_scanning(RIGHT_L_60_ENCODER_COUNT,
+						RIGHT_R_60_ENCODER_COUNT,
 						FORWARD_90_ENCODER_COUNT - JUNCTION_DETECTION_FORWARD);
-//				turn_right_90(1);
-				HAL_Delay(500);
-				sensor_reading = get_line_sensors();
-				while (sensor_reading == 255) {
-					sensor_reading = get_line_sensors();
-					run(MOTOR_L_NORMAL, -MOTOR_R_NORMAL);
-				}
-				stop_motors();
 				decisions += "R";
 				junction_types += "4";
 				continue;
@@ -330,43 +361,32 @@ void task1() {
 			}
 			if (junction_cat != 0 && junction_cat != 1 && junction_cat != 9) {
 				// Left rule
-				turn_left_cutom(LEFT_L_90_ENCODER_COUNT,
-						LEFT_R_90_ENCODER_COUNT,
+				turn_left_scanning(LEFT_L_60_ENCODER_COUNT,
+						LEFT_R_60_ENCODER_COUNT,
 						FORWARD_90_ENCODER_COUNT - JUNCTION_DETECTION_FORWARD);
-//				turn_left_90(1);
-				HAL_Delay(500);
-				sensor_reading = get_line_sensors();
-				while (sensor_reading == 255) {
-					sensor_reading = get_line_sensors();
-					run(-MOTOR_L_NORMAL, MOTOR_R_NORMAL);
-				}
-				stop_motors();
 				decisions += "L";
 				junction_types += std::__cxx11::to_string(junction_cat);
 				continue;
 			}
-		}
-
-		// End of the line
-//		if (junction == 1 && abs(get_error()) < 300) {
-		if (junction == 1) {
-			stop_motors();
-			turn_left_180(0);
-			HAL_Delay(500);
-			move_backward(2000);
-			HAL_Delay(500);
-			decisions += "B";
-			continue;
+			// End of the line
+			//		if (junction == 1 && abs(get_error()) < 300) {
+			if (junction == 1) {
+				stop_motors();
+				turn_left_180(0);
+				HAL_Delay(500);
+				move_backward(2000);
+				HAL_Delay(500);
+				decisions += "B";
+				continue;
+			}
 		}
 
 		// Box detected and need to collect box
-		if (get_front_distance() < 90) {
-			if (state > 2) {
-				// --- ERROR: BOX DETECTED WHEN THE ROBOT THINKS THAT IT IS INSIDE THE CIRCLE ---
-			}
+		if (state < 2 && get_front_distance() < 90) {
 			stop_motors();
 			HAL_Delay(500);
-			front_align_object(80, 5, 1);
+			front_align_object_line_follow(80, 5, 1);
+//			front_align_object(80, 5, 1);
 			task1_get_box(0);
 			//box not loaded
 			if (task_1_f_box == 0) {
@@ -397,35 +417,39 @@ void task1() {
 				turn_left_90(1);
 			}
 			state = 4;
+			buzzer(4);
+			task1_oled_state();
+			continue;
 		}
 
 		// At the first box placement point
 		if (state == 4 && junction != 0) {
-			if (junction == 7) {
-				task1_unload_box(0);
-				move_backward(400);
-				turn_left_180(0);
-				state = 5;
-			} else {
-				state = 2;
-			}
+//			if (junction == 7) {
+			stop_motors();
+			task1_unload_box(0);
+			state = 5;
+			task1_oled_state();
+//			} else {
+//				state = 2;
+//			}
 			continue;
 		}
 
 		// Returning to T junction after first box placement
 		if (state == 5 && (junction == 3 || junction == 4)) {
-			move_forward(300);
+			move_forward(1000);
 			state = 6;
+			task1_oled_state();
 			continue;
 		}
 
 		// At the second box placement point
-		if (state == 6 && junction == 7) {
+		if (state == 6 && junction != 0) {
+			stop_motors();
 			task1_unload_box_lock(0);
 			task1_unload_box(0);
-			move_backward(400);
-			turn_left_180(0);
 			state = 7;
+			task1_oled_state();
 			continue;
 		}
 
@@ -437,6 +461,7 @@ void task1() {
 				turn_right_90(1);
 			}
 			state = 8;
+			task1_oled_state();
 			continue;
 		}
 
@@ -444,17 +469,20 @@ void task1() {
 		if (state == 8 && junction == 2) {
 			turn_right_90(1);
 			state = 9;
+			task1_oled_state();
 			continue;
 		}
 
 		// Exit the circle; Turn left to rejoin the main line
 		if (state == 9 && junction == 3) {
-			turn_left_90(1);
+			turn_left_custom(1400, 1400, 1600);
+			HAL_Delay(500);
+			move_backward(800);
+			HAL_Delay(500);
 			break;
 		}
 
 		line_follow_move(sensor_reading, 1);
-		task1_oled_state();
 	}
 }
 

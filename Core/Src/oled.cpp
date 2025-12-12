@@ -198,7 +198,7 @@ void print_page(int page) {
 	ssd1306_UpdateScreen();
 }
 
-void print_config_page(int id, int task_1_arc_crosses,
+void print_config_page(int id, int task_1_arc_crosses, int task_2_color_lit_tresh,
 		int task_4_ball_shoot_speed, int task_5_bat_grab_dir) {
 	ssd1306_Fill(Black);
 	char msg_buffer[20];
@@ -213,13 +213,23 @@ void print_config_page(int id, int task_1_arc_crosses,
 	ssd1306_WriteString(msg_buffer, Font_6x8, White);
 
 	ssd1306_SetCursor(2, 20);
-	snprintf(msg_buffer, 20, ((id == 1) ? "o Ball shoot %d" : "Ball shoot %d"),
-			task_4_ball_shoot_speed);
+	snprintf(msg_buffer, 20,
+			((id == 1) ? "o Task 2 Lit %d" : "Task 2 Lit %d"),
+			task_1_arc_crosses);
 	ssd1306_WriteString(msg_buffer, Font_6x8, White);
 
 	ssd1306_SetCursor(2, 30);
-	snprintf(msg_buffer, 20, ((id == 2) ? "o Battery %c" : "Battery %c"),
+	snprintf(msg_buffer, 20, ((id == 2) ? "o Ball shoot %d" : "Ball shoot %d"),
+			task_4_ball_shoot_speed);
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 40);
+	snprintf(msg_buffer, 20, ((id == 3) ? "o Battery %c" : "Battery %c"),
 			(task_5_bat_grab_dir == 0) ? 'L' : 'R');
+	ssd1306_WriteString(msg_buffer, Font_6x8, White);
+
+	ssd1306_SetCursor(2, 50);
+	snprintf(msg_buffer, 20, ((id == 4) ? "o Exit Page" : "Exit Page"));
 	ssd1306_WriteString(msg_buffer, Font_6x8, White);
 
 	ssd1306_UpdateScreen();

@@ -11,13 +11,12 @@
 #include <cstdio>
 
 extern int task_2_arr[3];
+extern int task_2_color_lit_tresh;
 
 static int state = 0;
 static int collected = 0;
 static int red_reading = 0;
 static int green_reading = 0;
-
-#define LIT_TRESH 80
 
 void task2_oled_init() {
 	ssd1306_Fill(Black);
@@ -55,7 +54,7 @@ int task2_get_tower_values(int type) {
 int task2_calc_color() {
 	red_reading = tower_color(1);
 	green_reading = tower_color(0);
-	if (abs(red_reading - green_reading) > LIT_TRESH) {
+	if (abs(red_reading - green_reading) > task_2_color_lit_tresh) {
 		if (red_reading > green_reading)
 			return 1;
 		return 2;
@@ -101,7 +100,7 @@ void task2() {
 	task2_oled_init();
 	while (true) {
 		int sensor_reading = get_line_sensors();
-		int junction = get_junction_type(sensor_reading);
+		int junction = get_junction_type(sensor_reading,1);
 
 		if (junction == 2 && collected == 3) {
 			stop_motors();
@@ -128,6 +127,9 @@ void task2() {
 			front_align_object_line_follow(40, 5, 0);
 			task2_get_color();
 			turn_left_180(0);
+			HAL_Delay(500);
+			move_backward(800);
+			HAL_Delay(500);
 
 			state += 2;
 			continue;

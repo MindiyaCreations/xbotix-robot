@@ -72,15 +72,22 @@ void task3_get_ball(int debug) {
 
 	// Get the ball color
 	task_3_ball_order[collected] = get_color_ball();
-	if (task_3_ball_order[collected] == 1)
+	if (task_3_ball_order[collected] == 1) {
 		tower_led(1);
-	else
+	} else {
 		tower_led(2);
+		task_3_green_cnt += 1;
+	}
 	print_color_data(get_color_sensor_values(0), get_color_sensor_values(1));
 
 	while (debug && !get_button(1))
 		;
 	HAL_Delay(1000);
+
+	if(collected == 4){
+		arm(0);
+		box_lock(0);
+	}
 	print_state = -1;
 	tower_led(0);
 }
@@ -88,6 +95,9 @@ void task3_get_ball(int debug) {
 void task3_release_ball(int debug) {
 	// Remove the color sensor
 	box_lock(0);
+
+	//Move arm to the arm position
+	arm(31);
 
 	// Open the gripper
 	gripper(32);
@@ -256,6 +266,7 @@ void task3() {
 	collected = 0;
 	is_stopped_debug = 0;
 	state = 0;
+	task_3_green_cnt = 0;
 
 	task3_oled_init();
 	while (true) {

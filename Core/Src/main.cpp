@@ -101,8 +101,9 @@ int task_3_green_cnt = 0;
 int task_3_ball_order[5] = { 0, 0, 0, 0, 0 };
 
 int task_1_arc_crosses = 0;
-int task_4_ball_shoot_speed = 85;
-int task_5_bat_grab_dir = 0; // 0 - Left | 1 - Right
+int task_2_color_lit_tresh = 80;
+int task_4_ball_shoot_speed = 80;
+int task_5_bat_grab_dir = 1; // 0 - Left | 1 - Right
 
 float Ax, Ay, Az;
 float Gx, Gy, Gz;
@@ -175,7 +176,7 @@ int main(void) {
 	TIM3->CCR2 = angle_pwm(80);
 	TIM3->CCR3 = angle_pwm(80);
 //	TIM3->CCR4 = angle_pwm();
-	TIM4->CCR1 = angle_pwm(180);
+	TIM4->CCR1 = angle_pwm(0);
 	TIM4->CCR2 = angle_pwm(148);
 
 	//OLED Init
@@ -194,7 +195,7 @@ int main(void) {
 	/* USER CODE BEGIN WHILE */
 
 	int page = 1, type = 0, isKp = 1, tower_color = 0, servo_id = 0,
-			servo_test_val = 300, config_page;
+			servo_test_val = 300, config_page, exit_page = 0;
 	float z_rotation = 0.0;
 	int z_rotation_init = 1;
 	print_page(page);
@@ -211,12 +212,14 @@ int main(void) {
 		if (get_button(1)) { //Red
 			switch (page) {
 			case 0: // All
+				exit_page = 0;
 				config_page = 0;
-				print_config_page(config_page, task_1_arc_crosses,
+				print_config_page(config_page, task_1_arc_crosses,task_2_color_lit_tresh,
 						task_4_ball_shoot_speed, task_5_bat_grab_dir);
-				while (get_button(2) == 0 || get_button(3) == 0) {
+				while ((get_button(2) == 0 || get_button(3) == 0)
+						&& (exit_page == 0)) {
 					if (get_button(1)) {
-						config_page = (config_page + 1) % 2;
+						config_page = (config_page + 1) % 5;
 					}
 					if (get_button(3)) {
 						switch (config_page) {
@@ -224,11 +227,17 @@ int main(void) {
 							task_1_arc_crosses += 1;
 							break;
 						case 1:
+							task_2_color_lit_tresh = min(task_2_color_lit_tresh - 1, 1023);
+							break;
+						case 2:
 							task_4_ball_shoot_speed = min(
 									task_4_ball_shoot_speed + 1, 180);
 							break;
-						case 2:
+						case 3:
 							task_5_bat_grab_dir = (task_5_bat_grab_dir + 1) % 2;
+							break;
+						case 4:
+							exit_page = 1;
 							break;
 						}
 					}
@@ -238,16 +247,22 @@ int main(void) {
 							task_1_arc_crosses = max(task_1_arc_crosses - 1, 0);
 							break;
 						case 1:
+							task_2_color_lit_tresh = max(task_2_color_lit_tresh - 1, 0);
+							break;
+						case 2:
 							task_4_ball_shoot_speed = max(
 									task_4_ball_shoot_speed - 1, 0);
 							break;
-						case 2:
+						case 3:
 							task_5_bat_grab_dir = (task_5_bat_grab_dir + 1) % 2;
+							break;
+						case 4:
+							exit_page = 1;
 							break;
 						}
 					}
 
-					print_config_page(config_page, task_1_arc_crosses,
+					print_config_page(config_page, task_1_arc_crosses,task_2_color_lit_tresh,
 							task_4_ball_shoot_speed, task_5_bat_grab_dir);
 
 				}
@@ -255,17 +270,19 @@ int main(void) {
 				break;
 			case 1: // Task 1
 				while (get_ir_left() == 1 || get_ir_right() == 1) {
-					runL(MOTOR_L_MIN);
-					runR(MOTOR_R_MIN);
+					runL(MOTOR_L_NORMAL);
+					runR(MOTOR_R_NORMAL);
 				}
 				task1();
 				task2();
+				move_forward(800);
 				task3();
 				task4();
 				task5();
 				break;
 			case 2: // Task 2
 				task2();
+				move_forward(800);
 				task3();
 				task4();
 				task5();

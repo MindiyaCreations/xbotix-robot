@@ -29,6 +29,7 @@ void task5_check_battery(int debug) {
 	arm(40);
 	collected = get_opto_isolator();
 	tower_led(collected);
+	HAL_Delay(1000);
 
 	while (debug && !get_button(1))
 		;
@@ -43,6 +44,8 @@ void task5_check_battery(int debug) {
 	}
 	gripper(0);
 	battery_holder(0);
+	arm(0);
+	HAL_Delay(1000);
 	tower_led(0);
 }
 
@@ -52,6 +55,7 @@ void task5_get_battery(int debug) {
 
 	// Get the arm to the battery lock open position
 	battery_holder(10);
+	HAL_Delay(1000);
 	arm(41);
 
 	// Get the battery to the grab position
@@ -89,11 +93,11 @@ void task5_oled_init() {
 }
 
 void task5_oled_state() {
-//	static int print_state = -1, print_sub_state = -1;
-//	if (state == print_state && sub_state == print_sub_state)
-//		return;
-//	print_state = state;
-//	print_sub_state = sub_state;
+	static int print_state = -1, print_sub_state = -1;
+	if (state == print_state && sub_state == print_sub_state)
+		return;
+	print_state = state;
+	print_sub_state = sub_state;
 	ssd1306_Fill(Black);
 	char msg_buffer[20];
 	ssd1306_SetCursor(2, 0);
@@ -237,7 +241,7 @@ void task5_grab_battery(int isModeLeft) {
 	sub_state = 0;
 	while (true) {
 		sensor_reading = get_line_sensors();
-		junction = get_junction_type(sensor_reading);
+		junction = get_junction_type(sensor_reading,0);
 
 		if (junction == 2 || junction == 3 || junction == 4) {
 			if (sub_state == 0) { // Before the Arc junction
@@ -267,9 +271,9 @@ void task5_grab_battery(int isModeLeft) {
 				move_forward(400);
 				HAL_Delay(500);
 				if (sub_state % 2 == 1) {
-					turn_left_cutom(2200, 2200, 1350);
+					turn_left_custom(2200, 2200, 1350);
 				} else {
-					turn_right_cutom(2200, 2200, 1350);
+					turn_right_custom(2200, 2200, 1350);
 				}
 				HAL_Delay(500);
 				move_backward(1000);
@@ -277,9 +281,9 @@ void task5_grab_battery(int isModeLeft) {
 				sub_state += 2;
 			} else if (sub_state == 7 || sub_state == 8) { // Return to the end of the Arc
 				if (sub_state % 2 == 1) {
-					turn_right_cutom(1700, 1700, 1300);
+					turn_right_custom(1700, 1700, 1300);
 				} else {
-					turn_left_cutom(1700, 1700, 1300);
+					turn_left_custom(1700, 1700, 1300);
 				}
 				HAL_Delay(500);
 //				move_backward(700);
@@ -356,7 +360,7 @@ void task5() {
 	state = 0;
 	while (true) {
 		sensor_reading = get_line_sensors();
-		junction = get_junction_type(sensor_reading);
+		junction = get_junction_type(sensor_reading,0);
 
 		if (junction == 3 && state != 7) {
 			turn_left_90(1);
@@ -425,6 +429,9 @@ void task5() {
 			stop_motors();
 			HAL_Delay(500);
 			front_align_object(20, 5, 1);
+			stop_motors();
+			HAL_Delay(500);
+			move_forward(100);
 			stop_motors();
 			HAL_Delay(500);
 			task5_release_battery(0);
