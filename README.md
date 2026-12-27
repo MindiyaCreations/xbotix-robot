@@ -1,10 +1,10 @@
-# 🤖 Ares — Xbotix 2025 Autonomous Robot
+# 🤖 Ares — Xbotix 2025 Autonomous Robot 🏆
 
-> A fully autonomous competition robot built on an **STM32H743 (Cortex-M7)** that completes a five-task "Galactic Core" mission: line-following with ramps and dead-ends, colour-coded cube pick-and-place, reading state from illuminated "qubit" towers, wall-following ball collection, on-board matrix computation that decides where to **throw** each ball, and a final charged-cell identify-and-place. Built by **Team ZEVEN** for **Xbotix 2025 — University Category** (University of Ruhuna).
+> A fully autonomous competition robot built on an **STM32H743 (Cortex-M7)** that completes a five-task "Galactic Core" mission: line-following with ramps and dead-ends, colour-coded cube pick-and-place, reading state from illuminated "qubit" towers, wall-following ball collection, on-board matrix computation that decides where to **throw** each ball, and a final charged-cell identify-and-place. Built by **Team ZEVEN (University of Moratuwa)**, which **won the University Category** at **Xbotix 2025**, hosted by the Faculty of Engineering, University of Ruhuna.
 
-![Role](https://img.shields.io/badge/Role-Firmware_%7C_Sensor_%26_Robot_Design_%7C_Hand--Soldered-8A2BE2)
+![Result](https://img.shields.io/badge/🏆_University_Category-Champions-gold) ![Role](https://img.shields.io/badge/Role-Firmware_%7C_Sensor_%26_Robot_Design_%7C_Hand--Soldered-8A2BE2)
 
-![Team](https://img.shields.io/badge/Team-ZEVEN-orange) ![Competition](https://img.shields.io/badge/Xbotix_2025-University_Category-brightgreen) ![University](https://img.shields.io/badge/Host-University_of_Ruhuna-002147)
+![Team](https://img.shields.io/badge/Team-ZEVEN-orange) ![University](https://img.shields.io/badge/University_of-Moratuwa-8A1538) ![Competition](https://img.shields.io/badge/Xbotix_2025-University_Category-brightgreen) ![Host](https://img.shields.io/badge/Host-University_of_Ruhuna-002147)
 
 ![STM32H7](https://img.shields.io/badge/STM32H743VIT-Cortex--M7-blue) ![C/C++](https://img.shields.io/badge/C_%2F_C%2B%2B-STM32_HAL-blue) ![VL53L0X](https://img.shields.io/badge/VL53L0X_ToF_×3-blue) ![MPU6050](https://img.shields.io/badge/MPU6050_IMU-blue) ![PID](https://img.shields.io/badge/Dual_PID_Line_%2B_Wall-blue) ![Encoders](https://img.shields.io/badge/Quadrature_Encoder_Odometry-blue) ![OLED](https://img.shields.io/badge/SSD1306_Tuning_UI-blue)
 
@@ -15,6 +15,10 @@
 **Ares** is an autonomous ground robot that must run an entire multi-stage course with **no remote control** — every decision comes from its own sensing, memory and computation. The mission is themed around restoring a fictional "Galactic Core," but underneath the story it is a demanding test of **navigation, perception, on-board computation and precise manipulation**.
 
 My contribution for Team ZEVEN: I **designed the robot and its sensor suite, wrote the firmware, and hand-soldered the electronics**.
+
+Rather than patch the previous year's bot, the team designed a **completely new mechanical system from the ground up** — the result held up under competition pressure: Team ZEVEN was the **only team to complete the mission**, winning by a margin of **800+ points out of 1,000**.
+
+🎥 **[Competition footage](https://lnkd.in/eyY_uQ94)**
 
 ## The five tasks
 
@@ -34,7 +38,7 @@ The arena (6.0 m × 3.5 m) chains five tasks that the robot must complete in seq
 - **3× VL53L0X time-of-flight** sensors (left / right / front) on a shared I²C bus — re-addressed at boot — drive wall-following and ranging.
 - **Line-sensor array** with junction-type detection for the line-guided tasks.
 - **MPU6050 IMU** — gyro integrated into a drift-compensated heading, used for turns and ramp handling.
-- **Colour sensing** for cubes, balls, tower states and storage boxes.
+- **Custom-built colour sensors** — off-the-shelf parts couldn't read reliably at the distances the tasks demanded, so the team built their own using **LDRs paired with addressable LEDs**, giving dependable long-range colour reads even under the arena's tricky competition lighting.
 - **Quadrature encoders** (STM32 hardware encoder timers) for closed-loop odometry.
 
 ### Control
@@ -43,14 +47,16 @@ The arena (6.0 m × 3.5 m) chains five tasks that the robot must complete in seq
 
 ### Actuation
 - Dual DC drive motors under PWM with encoder feedback.
-- A set of servos for the **gripper, arm, box-lock, ball-feeder and cell holder**, plus a **brushless ESC-driven flywheel** that powers the ball **throwing** mechanism for Task 4.
+- A **4-bar linkage arm** for precise, custom position control, paired with a **custom-designed gripper** engineered for the extra grip strength the pick-and-place tasks demanded.
+- A **single-wheel flywheel shooter** for the ball-throwing task (Task 4) — tuned for consistent, repeatable shots — fed by a servo ball-feeder.
+- Supporting servos for the **box-lock and charged-cell holder**.
 
 ### On-board computation
 The robot doesn't just move — it **computes with what it perceives**. It stores the Task-2 register and the Task-3 ball order/green-count, derives the quotient (`cnt / 4`) and remainder (`cnt % 4`), and uses them to choose the target box for each ball before throwing — the full **perceive → remember → compute → act** loop runs entirely on the MCU.
 
 ## Engineering highlights
 
-- **High-performance MCU choice.** The STM32H743 (Cortex-M7) gives the headroom to run three continuous-ranging ToF sensors, the IMU, encoders, colour sensing, multiple PWM servo channels and the OLED UI together.
+- **High-performance MCU choice.** The team swapped the usual hobby microcontrollers for an **STM32H743VIT6 (Cortex-M7)** — its **480 MHz** clock and **double-precision FPU** gave the headroom to run three continuous-ranging ToF sensors, the IMU, encoders, custom colour sensing, multiple PWM servo channels and the OLED UI together, with high-frequency control loops to spare.
 - **Tune-on-the-robot workflow.** Exposing PID gains and mechanism tests through the OLED menu made competition-day calibration fast and flash-free.
 - **Mechanisms as first-class code.** Gripper, arm, feeder, cell-holder and the ESC thrower are each modelled in firmware ([`Core/Src/servo.cpp`](Core/Src/servo.cpp)), so the manipulation sequences are repeatable and testable.
 
