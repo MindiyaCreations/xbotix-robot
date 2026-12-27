@@ -1,4 +1,0 @@
-../Core/Src/io.cpp:5:6:void wait_button_press(int)	2
-../Core/Src/io.cpp:10:5:int get_button(int)	5
-../Core/Src/io.cpp:28:6:void buzzer(int)	2
-../Core/Src/io.cpp:37:6:void set_laser(int)	2

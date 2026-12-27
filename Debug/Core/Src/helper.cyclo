@@ -1,7 +1,0 @@
-../Core/Src/helper.cpp:13:13:void _UART_Transmit_String(const char*)	2
-../Core/Src/helper.cpp:21:6:void serialPrint(std::string)	1
-../Core/Src/helper.cpp:25:6:void serialPrint(std::string, int)	1
-../Core/Src/helper.cpp:33:6:void serialPrintln(std::string)	1
-../Core/Src/helper.cpp:41:6:void serialPrintln(std::string, int)	1
-../Core/Src/helper.cpp:49:6:void serialPrint_sensor()	1
-C:\ST\STM32CubeIDE_1.19.0\STM32CubeIDE\plugins\com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.13.3.rel1.win32_1.0.0.202411081344\tools\arm-none-eabi\include\c++\13.3.1\bits\new_allocator.h:104:7:std::__new_allocator<_Tp>::~__new_allocator() [with _Tp = char]	1

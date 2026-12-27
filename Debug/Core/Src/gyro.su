@@ -1,4 +1,0 @@
-../Core/Src/gyro.cpp:28:6:void gyro_init()	32	static
-../Core/Src/gyro.cpp:63:6:void accel_read()	32	static
-../Core/Src/gyro.cpp:77:6:void gyro_read()	32	static
-../Core/Src/gyro.cpp:93:7:float get_rotation(int)	32	static
