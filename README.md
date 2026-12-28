@@ -22,11 +22,6 @@ Rather than patch the previous year's bot, the team designed a **completely new 
 
 🎥 **[Competition footage](https://lnkd.in/eyY_uQ94)**
 
-<p align="center">
-  <img src="images/champions_team.jpg" alt="Team ZEVEN — Xbotix 2025 University Category Champions" width="520"><br>
-  <em>Team ZEVEN — Xbotix 2025 University Category Champions.</em>
-</p>
-
 ## The five tasks
 
 The arena (6.0 m × 3.5 m) chains five tasks that the robot must complete in sequence:
@@ -90,6 +85,22 @@ The robot doesn't just move — it **computes with what it perceives**. It store
   <img src="images/hand_soldered_board.jpg" alt="Hand-soldered point-to-point control board" width="300"><br>
   <em>The hand-soldered, point-to-point wired control board.</em>
 </p>
+
+## 🏆 Recognition
+
+- 🥇 **Champions — Xbotix 2025, University Category**, hosted by the Faculty of Engineering, University of Ruhuna.
+- **The only team to complete the full mission**, winning by a margin of **800+ points out of 1,000**.
+
+<p align="center">
+  <img src="images/champions_team.jpg" alt="Team ZEVEN — Xbotix 2025 University Category Champions" width="440"><br>
+  <em>Team ZEVEN — Xbotix 2025 University Category Champions.</em>
+</p>
+
+## What I learned
+
+- **Rebuild beats patch when the requirements change.** Designing a completely new mechanical system from the ground up — rather than reusing the previous bot — is what let the robot hold up under competition pressure.
+- **Build the sensor when the shelf can't deliver.** Off-the-shelf colour sensors couldn't read reliably at the distances the tasks needed, so rolling our own (LDRs + addressable LEDs) was the difference between guessing and knowing.
+- **Buy headroom early.** Choosing the STM32H743 up front meant the control loops, sensing and UI never fought for cycles as the task list grew.
 
 ## 📂 Repository contents
 
