@@ -111,3 +111,8 @@ The robot doesn't just move — it **computes with what it perceives**. It store
 - `Xbotix 2025 - University Category Version 02.pdf` — the official competition rulebook (mission and task specifications)
 
 > Built with STM32CubeIDE. Open the project folder in CubeIDE, or build the `Debug` target with `make`.
+
+---
+
+### Team ZEVEN
+Mindiya Karunasinghe · Thisulaka Gunaweera · Chirath Nirodha · Isath Manvidu
