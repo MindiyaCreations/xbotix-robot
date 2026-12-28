@@ -8,6 +8,8 @@
 
 ![STM32H7](https://img.shields.io/badge/STM32H743VIT-Cortex--M7-blue) ![C/C++](https://img.shields.io/badge/C_%2F_C%2B%2B-STM32_HAL-blue) ![VL53L0X](https://img.shields.io/badge/VL53L0X_ToF_×3-blue) ![MPU6050](https://img.shields.io/badge/MPU6050_IMU-blue) ![PID](https://img.shields.io/badge/Dual_PID_Line_%2B_Wall-blue) ![Encoders](https://img.shields.io/badge/Quadrature_Encoder_Odometry-blue) ![OLED](https://img.shields.io/badge/SSD1306_Tuning_UI-blue)
 
+![Ares — side profile](images/robot_side_profile.jpg)
+
 ---
 
 ## Overview
@@ -20,6 +22,11 @@ Rather than patch the previous year's bot, the team designed a **completely new 
 
 🎥 **[Competition footage](https://lnkd.in/eyY_uQ94)**
 
+<p align="center">
+  <img src="images/champions_team.jpg" alt="Team ZEVEN — Xbotix 2025 University Category Champions" width="520"><br>
+  <em>Team ZEVEN — Xbotix 2025 University Category Champions.</em>
+</p>
+
 ## The five tasks
 
 The arena (6.0 m × 3.5 m) chains five tasks that the robot must complete in sequence:
@@ -30,7 +37,10 @@ The arena (6.0 m × 3.5 m) chains five tasks that the robot must complete in seq
 4. **Firewall Storage Protocol** — combine the Task-2 and Task-3 codes, compute a value, and derive a **quotient and remainder**; then **throw** green balls into the box indexed by the quotient and red balls into the box indexed by the remainder (boxes A–D).
 5. **The Last Energy Cell** — find the single *charged* blue cell among decoys, signal the detection, and place it into the slot with the **correct polarity**.
 
-<p align="center"><em>(Arena photos / run footage to be added.)</em></p>
+<p align="center">
+  <img src="images/shooter_demo.gif" alt="Flywheel shooter placing balls into the target box" width="300"><br>
+  <em>Task 4 in testing — the flywheel shooter lands each ball in the target box.</em>
+</p>
 
 ## How Ares works
 
@@ -41,15 +51,30 @@ The arena (6.0 m × 3.5 m) chains five tasks that the robot must complete in seq
 - **Custom-built colour sensors** — off-the-shelf parts couldn't read reliably at the distances the tasks demanded, so the team built their own using **LDRs paired with addressable LEDs**, giving dependable long-range colour reads even under the arena's tricky competition lighting.
 - **Quadrature encoders** (STM32 hardware encoder timers) for closed-loop odometry.
 
+<p align="center">
+  <img src="images/custom_color_sensors.jpg" alt="Robot powered on with custom LDR + addressable-LED colour sensors lit" width="360"><br>
+  <em>The custom colour sensors lit up — LDRs read under addressable-LED illumination.</em>
+</p>
+
 ### Control
 - **Two independent PID controllers** — one for **line following**, one for **wall following** (with an added heading term) — and **encoder-counted turns** calibrated for 45° / 60° / 90° / 120° / 180°.
 - All gains are **live-tunable on the robot** through an on-board **SSD1306 OLED** menu (tuning pages, servo test, colour test, task selection) — no re-flashing between test runs.
+
+<p align="center">
+  <img src="images/control_panel.jpg" alt="Top view — OLED, control buttons and rocker switches" width="300"><br>
+  <em>On-board control panel: OLED tuning menu, mode buttons and power switches.</em>
+</p>
 
 ### Actuation
 - Dual DC drive motors under PWM with encoder feedback.
 - A **4-bar linkage arm** for precise, custom position control, paired with a **custom-designed gripper** engineered for the extra grip strength the pick-and-place tasks demanded.
 - A **single-wheel flywheel shooter** for the ball-throwing task (Task 4) — tuned for consistent, repeatable shots — fed by a servo ball-feeder.
 - Supporting servos for the **box-lock and charged-cell holder**.
+
+<p align="center">
+  <img src="images/arm_gripper.jpg" alt="4-bar linkage arm and custom gripper" width="440"><br>
+  <em>The 4-bar linkage arm and custom gripper.</em>
+</p>
 
 ### On-board computation
 The robot doesn't just move — it **computes with what it perceives**. It stores the Task-2 register and the Task-3 ball order/green-count, derives the quotient (`cnt / 4`) and remainder (`cnt % 4`), and uses them to choose the target box for each ball before throwing — the full **perceive → remember → compute → act** loop runs entirely on the MCU.
@@ -59,6 +84,12 @@ The robot doesn't just move — it **computes with what it perceives**. It store
 - **High-performance MCU choice.** The team swapped the usual hobby microcontrollers for an **STM32H743VIT6 (Cortex-M7)** — its **480 MHz** clock and **double-precision FPU** gave the headroom to run three continuous-ranging ToF sensors, the IMU, encoders, custom colour sensing, multiple PWM servo channels and the OLED UI together, with high-frequency control loops to spare.
 - **Tune-on-the-robot workflow.** Exposing PID gains and mechanism tests through the OLED menu made competition-day calibration fast and flash-free.
 - **Mechanisms as first-class code.** Gripper, arm, feeder, cell-holder and the ESC thrower are each modelled in firmware ([`Core/Src/servo.cpp`](Core/Src/servo.cpp)), so the manipulation sequences are repeatable and testable.
+- **Hand-built electronics.** The control board was wired point-to-point and hand-soldered on protoboard.
+
+<p align="center">
+  <img src="images/hand_soldered_board.jpg" alt="Hand-soldered point-to-point control board" width="300"><br>
+  <em>The hand-soldered, point-to-point wired control board.</em>
+</p>
 
 ## 📂 Repository contents
 
