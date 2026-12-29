@@ -20,7 +20,7 @@ My contribution for Team ZEVEN: I **designed the robot and its sensor suite, wro
 
 Rather than patch the previous year's bot, the team designed a **completely new mechanical system from the ground up** — the result held up under competition pressure: Team ZEVEN was the **only team to complete the mission**, winning by a margin of **800+ points out of 1,000**.
 
-🎥 **[Competition footage](https://lnkd.in/eyY_uQ94)**
+🎥 **[Competition footage](https://youtu.be/Dp0DFYmNDyA)**
 
 ## The five tasks
 
